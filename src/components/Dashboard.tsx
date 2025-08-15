@@ -222,88 +222,86 @@ export function Dashboard({ onLogout }: DashboardProps) {
   };
 
   return (
-    <SidebarProvider>
-      <div className="flex min-h-screen w-full">
-        <Sidebar className="border-r">
-          <SidebarHeader className="border-b p-4">
-            <div className="flex items-center gap-2">
-              <img 
-                src="https://admin.coachable-app.com/images/logo.jpeg" 
-                alt="Coachable" 
-                className="h-8 w-8 rounded-md object-cover"
-              />
-              <div>
-                <h2 className="font-semibold">Coachable Admin</h2>
-                <p className="text-xs text-muted-foreground">Dashboard v2.0</p>
-              </div>
+    <div className="flex min-h-screen w-full">
+      <Sidebar className="border-r">
+        <SidebarHeader className="border-b p-4">
+          <div className="flex items-center gap-2">
+            <img 
+              src="https://admin.coachable-app.com/images/logo.jpeg" 
+              alt="Coachable" 
+              className="h-8 w-8 rounded-md object-cover"
+            />
+            <div>
+              <h2 className="font-semibold">Coachable Admin</h2>
+              <p className="text-xs text-muted-foreground">Dashboard v2.0</p>
             </div>
-          </SidebarHeader>
-          
-          <SidebarContent>
-            <SidebarMenu className="p-2">
-              {menuItems.map(item => (
-                <SidebarMenuItem key={item.id}>
-                  {renderMenuItem(item)}
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarContent>
-          
-          <SidebarFooter className="border-t p-4">
-            <Button 
-              variant="ghost" 
-              className="w-full justify-start gap-2 text-muted-foreground hover:text-foreground"
-              onClick={handleLogout}
-            >
-              <LogOut className="h-4 w-4" />
-              Logout
-            </Button>
-          </SidebarFooter>
-        </Sidebar>
+          </div>
+        </SidebarHeader>
+        
+        <SidebarContent>
+          <SidebarMenu className="p-2">
+            {menuItems.map(item => (
+              <SidebarMenuItem key={item.id}>
+                {renderMenuItem(item)}
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarContent>
+        
+        <SidebarFooter className="border-t p-4">
+          <Button 
+            variant="ghost" 
+            className="w-full justify-start gap-2 text-muted-foreground hover:text-foreground"
+            onClick={handleLogout}
+          >
+            <LogOut className="h-4 w-4" />
+            Logout
+          </Button>
+        </SidebarFooter>
+      </Sidebar>
 
-        <div className="flex-1 flex flex-col">
-          <header className={cn(
-            "border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60",
-            state === "expanded" ? "lg:pl-64" : "lg:pl-6"
-          )}>
-            <div className="flex h-14 items-center gap-4 px-4 lg:px-6">
-              <SidebarTrigger />
-              <div className="flex-1" />
-              {(activeTab === "all-users" || activeTab === "users" || activeTab === "overview") && (
-                <div className="flex items-center gap-2">
-                  <div className="relative">
-                    <Input
-                      placeholder="Search users..."
-                      className="w-64"
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                  </div>
-                  <Select value={filterRole} onValueChange={setFilterRole}>
-                    <SelectTrigger className="w-32">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Roles</SelectItem>
-                      <SelectItem value="COACH">Coaches</SelectItem>
-                      <SelectItem value="ATHLETE">Athletes</SelectItem>
-                      <SelectItem value="AGENT">Agents</SelectItem>
-                    </SelectContent>
-                  </Select>
+      <div className="flex-1 flex flex-col">
+        <header className={cn(
+          "border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60",
+          state === "expanded" ? "lg:pl-64" : "lg:pl-6"
+        )}>
+          <div className="flex h-14 items-center gap-4 px-4 lg:px-6">
+            <SidebarTrigger />
+            <div className="flex-1" />
+            {(activeTab === "all-users" || activeTab === "users" || activeTab === "overview") && (
+              <div className="flex items-center gap-2">
+                <div className="relative">
+                  <Input
+                    placeholder="Search users..."
+                    className="w-64"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
                 </div>
-              )}
-            </div>
-          </header>
-          
-          <main className={cn(
-            "flex-1 p-4 lg:p-6 transition-all duration-300",
-            state === "expanded" ? "lg:pl-72" : "lg:pl-16"
-          )}>
-            {getActiveComponent()}
-          </main>
-        </div>
+                <Select value={filterRole} onValueChange={setFilterRole}>
+                  <SelectTrigger className="w-32">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Roles</SelectItem>
+                    <SelectItem value="COACH">Coaches</SelectItem>
+                    <SelectItem value="ATHLETE">Athletes</SelectItem>
+                    <SelectItem value="AGENT">Agents</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </div>
+        </header>
+        
+        <main className={cn(
+          "flex-1 p-4 lg:p-6 transition-all duration-300",
+          state === "expanded" ? "lg:pl-72" : "lg:pl-16"
+        )}>
+          {getActiveComponent()}
+        </main>
       </div>
-    </SidebarProvider>
+    </div>
   );
 }
 
