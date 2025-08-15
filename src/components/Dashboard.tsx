@@ -23,7 +23,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { Badge } from "./ui/badge";
 import { Input } from "./ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
-import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger } from "./ui/sidebar";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar } from "./ui/sidebar";
 import { Separator } from "./ui/separator";
 import { Users as UsersComponent } from "./Users";
 import { Roles } from "./Roles";
@@ -37,6 +37,7 @@ import { Packages } from "./Packages";
 import { PromotionalCoupons } from "./PromotionalCoupons";
 import { ChatMessages } from "./ChatMessages";
 import { MailSender } from "./MailSender";
+import { cn } from "./ui/utils";
 
 interface DashboardProps {
   onLogout: () => void;
@@ -123,7 +124,7 @@ export function Dashboard({ onLogout }: DashboardProps) {
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterRole, setFilterRole] = useState("all");
-
+  const { state } = useSidebar();
   const toggleExpanded = (itemId: string) => {
     setExpandedItems(prev => 
       prev.includes(itemId) 
@@ -261,7 +262,10 @@ export function Dashboard({ onLogout }: DashboardProps) {
         </Sidebar>
 
         <div className="flex-1 flex flex-col">
-          <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+          <header className={cn(
+            "border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60",
+            state === "expanded" ? "lg:pl-64" : "lg:pl-6"
+          )}>
             <div className="flex h-14 items-center gap-4 px-4 lg:px-6">
               <SidebarTrigger />
               <div className="flex-1" />
@@ -290,8 +294,11 @@ export function Dashboard({ onLogout }: DashboardProps) {
               )}
             </div>
           </header>
-
-          <main className="flex-1 p-4 lg:p-6">
+          
+          <main className={cn(
+            "flex-1 p-4 lg:p-6 transition-all duration-300",
+            state === "expanded" ? "lg:pl-72" : "lg:pl-16"
+          )}>
             {getActiveComponent()}
           </main>
         </div>
