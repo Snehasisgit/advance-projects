@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { countries, Country } from "./CountryData";
 import { Button } from "./ui/button";
