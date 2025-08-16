@@ -1,6 +1,6 @@
 const API_BASE_URL = process.env.NODE_ENV === 'production' 
   ? 'https://your-api-domain.com/api' 
-  : 'http://localhost:3001/api';
+  : 'http://localhost:5001/api';
 
 class ApiError extends Error {
   constructor(public status: number, public statusText: string, message: string, public isNetworkError = false) {
