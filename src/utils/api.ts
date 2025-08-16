@@ -231,4 +231,55 @@ export const promotionsApi = {
     api.put('/promotions/bulk/update', { promotionIds, updates }),
 };
 
+// Login API with offline detection
+export const userLoginApi = {
+  // Get all plans with optional filters
+  login: async (params?: {
+    phoneNumber: number | string;
+    password: string;
+  }) => {
+    try {
+      return await api.post('/login', params);
+    } catch (error) {
+      if (error instanceof ApiError && error.isNetworkError) {
+        // Return mock data when backend is offline
+        return {
+          success: false,
+          isOffline: true,
+          data: { plans: [], pagination: null },
+          message: 'Backend server is offline. Start the backend to see real data.'
+        };
+      }
+      throw error;
+    }
+  },
+
+  // Get plan by ID
+  getById: (id: string) => api.get(`/user-plans/${id}`),
+
+  // Get plans by user type
+  getByUserType: (userType: string, includeDisabled = false) => 
+    api.get(`/user-plans/user-type/${userType}?includeDisabled=${includeDisabled}`),
+
+  // Get default plans
+  getDefaults: () => api.get('/user-plans/public/defaults'),
+
+  // Get statistics with offline handling
+  getStatistics: async () => {
+    try {
+      return await api.get('/user-plans/admin/statistics');
+    } catch (error) {
+      if (error instanceof ApiError && error.isNetworkError) {
+        return {
+          success: false,
+          isOffline: true,
+          data: null,
+          message: 'Backend server is offline'
+        };
+      }
+      throw error;
+    }
+  }
+};
+
 export { ApiError };

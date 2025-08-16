@@ -15,9 +15,16 @@ import { Badge } from "./ui/badge";
 import { CountrySelector } from "./CountrySelector";
 import { toast } from "sonner";
 import { validatePhoneNumber } from "./ValidationUtils";
+import { userLoginApi, ApiError } from "../utils/api";
 
 interface LoginFormProps {
   onLoginSuccess: () => void;
+}
+
+interface ApiResponse {
+  success: boolean;
+  data: any;
+  message?: string;
 }
 
 export function LoginForm({ onLoginSuccess }: LoginFormProps) {
@@ -47,77 +54,6 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
     }
   };
 
-  const handlePhoneSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setError("");
-
-    // Extract digits only for validation
-    const digits = phoneNumber.replace(/\D/g, "");
-
-    if (digits.length !== 10) {
-      setError("Please enter a valid 10-digit phone number");
-      setIsLoading(false);
-      return;
-    }
-
-    try {
-      // Simulate API call to send OTP
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-
-      // For demo purposes, accept any 10-digit number
-      setStep("otp");
-      toast.success("OTP sent to your phone number");
-    } catch (err) {
-      setError("Failed to send OTP. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleOtpSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setError("");
-
-    if (otp.length !== 6) {
-      setError("Please enter a valid 6-digit OTP");
-      setIsLoading(false);
-      return;
-    }
-
-    try {
-      // Simulate API call to verify OTP
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-
-      // For demo purposes, accept OTP "123456" or any 6-digit code
-      if (otp === "123456" || otp.length === 6) {
-        // Store auth token
-        localStorage.setItem("authToken", "demo-token-" + Date.now());
-        toast.success("Login successful! Welcome to Admin Dashboard");
-        onLoginSuccess();
-      } else {
-        setError("Invalid OTP. Please try again.");
-      }
-    } catch (err) {
-      setError("Failed to verify OTP. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleResendOtp = async () => {
-    setIsLoading(true);
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      toast.success("OTP resent to your phone number");
-    } catch (err) {
-      toast.error("Failed to resend OTP");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -141,37 +77,27 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
     }
 
     try {
-      // Simulate API call - replace with real API endpoint
-      // const response = await fetch("host/api/v1/login", {
-      //   method: 'POST',
-      //   headers: {
-      //     'Content-Type': 'application/json'
-      //   },
-      //   body: JSON.stringify({
+      const response: ApiResponse = await userLoginApi.login({
+        phoneNumber: fullPhoneNumber,
+        password
+      });
+      
+      // // Simulate successful response
+      // const mockResponse = {
+      //   success: true,
+      //   token: "mock-jwt-token-12345",
+      //   user: {
+      //     id: "1",
+      //     name: "Admin User",
       //     phoneNumber: fullPhoneNumber,
-      //     password
-      //   })
-      // });
+      //     role: "admin",
+      //   },
+      // };
 
-      // Mock successful login for demonstration
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-
-      // Simulate successful response
-      const mockResponse = {
-        success: true,
-        token: "mock-jwt-token-12345",
-        user: {
-          id: "1",
-          name: "Admin User",
-          phoneNumber: fullPhoneNumber,
-          role: "admin",
-        },
-      };
-
-      if (mockResponse.success) {
+      if (response.success) {
         // Store auth data
-        localStorage.setItem("authToken", mockResponse.token);
-        localStorage.setItem("userData", JSON.stringify(mockResponse.user));
+        localStorage.setItem("authToken", response.data.token);
+        localStorage.setItem("userData", JSON.stringify(response.data.user));
 
         onLoginSuccess();
       } else {
@@ -199,7 +125,7 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
           <div>
             <CardTitle className="text-2xl">Admin Login</CardTitle>
             <CardDescription>
-              Enter your phone number and password to access the admin dashboard
+              Enter your username and password to access the admin dashboard
             </CardDescription>
           </div>
         </CardHeader>
@@ -212,10 +138,6 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
           )}
           <div className="pt-4 border-t">
             <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-              {/* <span>Demo credentials:</span>
-              <Badge variant="secondary" className="text-xs">
-                Any phone + OTP: 123456
-              </Badge> */}
             </div>
           </div>
         </CardContent>
