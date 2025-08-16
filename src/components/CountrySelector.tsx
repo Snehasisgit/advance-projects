@@ -29,7 +29,7 @@ export function CountrySelector({ value, onChange }: CountrySelectorProps) {
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            className="w-[180px] justify-between bg-input-background border-border hover:bg-input-background/80"
+            className="justify-between bg-input-background border-border hover:bg-input-background/80"
             onClick={() => setOpen(!open)}
           >
             <div className="flex items-center gap-2">
