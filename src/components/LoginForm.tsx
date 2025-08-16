@@ -133,7 +133,7 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
         <CardContent className="space-y-4">
           {error && (
             <Alert variant="destructive">
-              <AlertDescription>{error}</AlertDescription>
+              <AlertDescription className="text-destructive">{error}</AlertDescription>
             </Alert>
           )}
           <div className="pt-4 border-t">
@@ -143,12 +143,6 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
         </CardContent>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <div className="bg-destructive/10 text-destructive p-3 rounded-md text-sm">
-                {error}
-              </div>
-            )}
-
             <div className="space-y-2">
               <Label htmlFor="phone">Phone Number</Label>
               <div className="flex gap-2">
