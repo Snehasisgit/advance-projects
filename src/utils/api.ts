@@ -239,7 +239,7 @@ export const userLoginApi = {
     password: string;
   }) => {
     try {
-      return await api.post('/login', params);
+      return await api.post('/auth/login', params);
     } catch (error) {
       if (error instanceof ApiError && error.isNetworkError) {
         // Return mock data when backend is offline

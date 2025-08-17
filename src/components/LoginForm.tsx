@@ -14,7 +14,7 @@ import { Alert, AlertDescription } from "./ui/alert";
 import { Badge } from "./ui/badge";
 import { CountrySelector } from "./CountrySelector";
 import { toast } from "sonner";
-import { validatePhoneNumber } from "./ValidationUtils";
+import { validatePassword, validatePhoneNumber } from "./ValidationUtils";
 import { userLoginApi, ApiError } from "../utils/api";
 
 interface LoginFormProps {
@@ -69,16 +69,19 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
       setIsLoading(false);
       return;
     }
-
-    if (!password) {
-      setError("Please enter your password");
+    // Validate password
+    const passwordValidation = validatePassword(password);
+    if (!passwordValidation.isValid) {
+      setError(
+        passwordValidation.errors[0] || "Please enter a valid password"
+      );
       setIsLoading(false);
       return;
     }
 
     try {
       const response: ApiResponse = await userLoginApi.login({
-        phoneNumber: fullPhoneNumber,
+        phoneNumber: fullPhoneNumber.replace(/[^0-9]/g, ""),
         password
       });
       
