@@ -1,31 +1,43 @@
-const API_BASE_URL = process.env.NODE_ENV === 'production' 
-  ? 'https://your-api-domain.com/api' 
-  : 'http://localhost:5001/api';
+const API_BASE_URL =
+  process.env.NODE_ENV === "production"
+    ? "https://your-api-domain.com/api"
+    : "http://localhost:5001/api";
 
 class ApiError extends Error {
-  constructor(public status: number, public statusText: string, message: string, public isNetworkError = false) {
+  constructor(
+    public status: number,
+    public statusText: string,
+    message: string,
+    public isNetworkError = false
+  ) {
     super(message);
-    this.name = 'ApiError';
+    this.name = "ApiError";
   }
 }
 
 const getAuthHeaders = (): HeadersInit => {
-  const token = localStorage.getItem('authToken');
+  const token = localStorage.getItem("authToken");
   return {
-    'Content-Type': 'application/json',
-    ...(token && { 'Authorization': `Bearer ${token}` })
+    "Content-Type": "application/json",
+    ...(token && { Authorization: `Bearer ${token}` }),
   };
 };
 
 const handleApiResponse = async (response: Response) => {
-  const contentType = response.headers.get('content-type');
-  const isJson = contentType && contentType.includes('application/json');
-  
+  const contentType = response.headers.get("content-type");
+  const isJson = contentType && contentType.includes("application/json");
+
   if (!response.ok) {
-    const errorData = isJson ? await response.json() : { message: response.statusText };
-    throw new ApiError(response.status, response.statusText, errorData.message || 'An error occurred');
+    const errorData = isJson
+      ? await response.json()
+      : { message: response.statusText };
+    throw new ApiError(
+      response.status,
+      response.statusText,
+      errorData.message || "An error occurred"
+    );
   }
-  
+
   return isJson ? response.json() : response.text();
 };
 
@@ -43,44 +55,54 @@ const apiRequest = async (endpoint: string, options: RequestInit = {}) => {
     if (error instanceof ApiError) {
       throw error;
     }
-    
+
     // Check if it's a network error (server not running)
-    if (error instanceof TypeError && error.message.includes('fetch')) {
-      throw new ApiError(0, 'Network Error', 'Backend server is not running. Please start the backend server.', true);
+    if (error instanceof TypeError && error.message.includes("fetch")) {
+      throw new ApiError(
+        0,
+        "Network Error",
+        "Backend server is not running. Please start the backend server.",
+        true
+      );
     }
-    
-    throw new ApiError(0, 'Network Error', 'Failed to connect to the server', true);
+
+    throw new ApiError(
+      0,
+      "Network Error",
+      "Failed to connect to the server",
+      true
+    );
   }
 };
 
 // API methods
 export const api = {
   // GET request
-  get: (endpoint: string) => apiRequest(endpoint, { method: 'GET' }),
-  
+  get: (endpoint: string) => apiRequest(endpoint, { method: "GET" }),
+
   // POST request
-  post: (endpoint: string, data?: any) => 
+  post: (endpoint: string, data?: any) =>
     apiRequest(endpoint, {
-      method: 'POST',
+      method: "POST",
       body: data ? JSON.stringify(data) : undefined,
     }),
-  
+
   // PUT request
-  put: (endpoint: string, data?: any) => 
+  put: (endpoint: string, data?: any) =>
     apiRequest(endpoint, {
-      method: 'PUT',
+      method: "PUT",
       body: data ? JSON.stringify(data) : undefined,
     }),
-  
+
   // PATCH request
-  patch: (endpoint: string, data?: any) => 
+  patch: (endpoint: string, data?: any) =>
     apiRequest(endpoint, {
-      method: 'PATCH',
+      method: "PATCH",
       body: data ? JSON.stringify(data) : undefined,
     }),
-  
+
   // DELETE request
-  delete: (endpoint: string) => apiRequest(endpoint, { method: 'DELETE' }),
+  delete: (endpoint: string) => apiRequest(endpoint, { method: "DELETE" }),
 };
 
 // User Plans API with offline detection
@@ -104,7 +126,7 @@ export const userPlansApi = {
         });
       }
       const query = searchParams.toString();
-      return await api.get(`/user-plans${query ? `?${query}` : ''}`);
+      return await api.get(`/user-plans${query ? `?${query}` : ""}`);
     } catch (error) {
       if (error instanceof ApiError && error.isNetworkError) {
         // Return mock data when backend is offline
@@ -112,7 +134,8 @@ export const userPlansApi = {
           success: false,
           isOffline: true,
           data: { plans: [], pagination: null },
-          message: 'Backend server is offline. Start the backend to see real data.'
+          message:
+            "Backend server is offline. Start the backend to see real data.",
         };
       }
       throw error;
@@ -123,23 +146,25 @@ export const userPlansApi = {
   getById: (id: string) => api.get(`/user-plans/${id}`),
 
   // Get plans by user type
-  getByUserType: (userType: string, includeDisabled = false) => 
-    api.get(`/user-plans/user-type/${userType}?includeDisabled=${includeDisabled}`),
+  getByUserType: (userType: string, includeDisabled = false) =>
+    api.get(
+      `/user-plans/user-type/${userType}?includeDisabled=${includeDisabled}`
+    ),
 
   // Get default plans
-  getDefaults: () => api.get('/user-plans/public/defaults'),
+  getDefaults: () => api.get("/user-plans/public/defaults"),
 
   // Get statistics with offline handling
   getStatistics: async () => {
     try {
-      return await api.get('/user-plans/admin/statistics');
+      return await api.get("/user-plans/admin/statistics");
     } catch (error) {
       if (error instanceof ApiError && error.isNetworkError) {
         return {
           success: false,
           isOffline: true,
           data: null,
-          message: 'Backend server is offline'
+          message: "Backend server is offline",
         };
       }
       throw error;
@@ -147,7 +172,7 @@ export const userPlansApi = {
   },
 
   // Create new plan
-  create: (planData: any) => api.post('/user-plans', planData),
+  create: (planData: any) => api.post("/user-plans", planData),
 
   // Update existing plan
   update: (id: string, planData: any) => api.put(`/user-plans/${id}`, planData),
@@ -162,7 +187,7 @@ export const userPlansApi = {
   setDefault: (id: string) => api.patch(`/user-plans/${id}/set-default`),
 
   // Duplicate plan
-  duplicate: (id: string, planName: string) => 
+  duplicate: (id: string, planName: string) =>
     api.post(`/user-plans/${id}/duplicate`, { planName }),
 };
 
@@ -189,7 +214,7 @@ export const promotionsApi = {
       });
     }
     const query = searchParams.toString();
-    return api.get(`/promotions${query ? `?${query}` : ''}`);
+    return api.get(`/promotions${query ? `?${query}` : ""}`);
   },
 
   // Get promotion by ID
@@ -200,18 +225,19 @@ export const promotionsApi = {
 
   // Get active promotions
   getActive: (userType?: string) => {
-    const query = userType ? `?userType=${userType}` : '';
+    const query = userType ? `?userType=${userType}` : "";
     return api.get(`/promotions/public/active${query}`);
   },
 
   // Get statistics
-  getStatistics: () => api.get('/promotions/admin/statistics'),
+  getStatistics: () => api.get("/promotions/admin/statistics"),
 
   // Create promotion
-  create: (promotionData: any) => api.post('/promotions', promotionData),
+  create: (promotionData: any) => api.post("/promotions", promotionData),
 
   // Update promotion
-  update: (id: string, promotionData: any) => api.put(`/promotions/${id}`, promotionData),
+  update: (id: string, promotionData: any) =>
+    api.put(`/promotions/${id}`, promotionData),
 
   // Delete promotion
   delete: (id: string) => api.delete(`/promotions/${id}`),
@@ -220,15 +246,16 @@ export const promotionsApi = {
   toggleStatus: (id: string) => api.patch(`/promotions/${id}/toggle-status`),
 
   // Use promotion
-  use: (code: string, userId?: string) => api.post(`/promotions/use/${code}`, { userId }),
+  use: (code: string, userId?: string) =>
+    api.post(`/promotions/use/${code}`, { userId }),
 
   // Duplicate promotion
-  duplicate: (id: string, coupon_code: string, name: string) => 
+  duplicate: (id: string, coupon_code: string, name: string) =>
     api.post(`/promotions/${id}/duplicate`, { coupon_code, name }),
 
   // Bulk update promotions
-  bulkUpdate: (promotionIds: string[], updates: any) => 
-    api.put('/promotions/bulk/update', { promotionIds, updates }),
+  bulkUpdate: (promotionIds: string[], updates: any) =>
+    api.put("/promotions/bulk/update", { promotionIds, updates }),
 };
 
 // user related APIs with offline detection
@@ -239,7 +266,7 @@ export const usersApi = {
     password: string;
   }) => {
     try {
-      return await api.post('/auth/login', params);
+      return await api.post("/auth/login", params);
     } catch (error) {
       if (error instanceof ApiError && error.isNetworkError) {
         // Return mock data when backend is offline
@@ -247,7 +274,8 @@ export const usersApi = {
           success: false,
           isOffline: true,
           data: { plans: [], pagination: null },
-          message: 'Backend server is offline. Start the backend to see real data.'
+          message:
+            "Backend server is offline. Start the backend to see real data.",
         };
       }
       throw error;
@@ -255,19 +283,16 @@ export const usersApi = {
   },
 
   // Get statistics with offline handling
-  getUsersStatistics: async (params?: {
-    page: number;
-    limit: number;
-  }) => {
+  getUsersStatistics: async (params?: { page: number; limit: number }) => {
     try {
-      return await api.get('/auth/user-stats');
+      return await api.get("/auth/user-stats");
     } catch (error) {
       if (error instanceof ApiError && error.isNetworkError) {
         return {
           success: false,
           isOffline: true,
           data: null,
-          message: 'Backend server is offline'
+          message: "Backend server is offline",
         };
       }
       throw error;
@@ -275,19 +300,16 @@ export const usersApi = {
   },
 
   // Get roles with offline handling
-  getUserRoles: async (params?: {
-    page: number;
-    limit: number;
-  }) => {
+  getUserRoles: async (params?: { page: number; limit: number }) => {
     try {
-      return await api.get('/roles');
+      return await api.get("/roles");
     } catch (error) {
       if (error instanceof ApiError && error.isNetworkError) {
         return {
           success: false,
           isOffline: true,
           data: null,
-          message: 'Backend server is offline'
+          message: "Backend server is offline",
         };
       }
       throw error;
@@ -298,24 +320,24 @@ export const usersApi = {
 // chat related APIs with offline detection
 export const chatRelatedApi = {
   // Get chats with offline handling
-  getAllChats: async (params?: {
-    page: number;
-    limit: number;
-  }) => {
+  getAllChats: async (params?: { page: number; limit: number }) => {
     try {
-      return await api.get('/chat');
+      return await api.get("/chat");
     } catch (error) {
       if (error instanceof ApiError && error.isNetworkError) {
         return {
           success: false,
           isOffline: true,
           data: null,
-          message: 'Backend server is offline'
+          message: "Backend server is offline",
         };
       }
       throw error;
     }
   },
+
+  // Get chat by ID
+  getById: (id: string) => api.get(`/chat/${id}`),
 };
 
 export { ApiError };

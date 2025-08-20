@@ -147,16 +147,11 @@ export function ChatMessages() {
   const handleConversationClick = async (conversation: ChatConversation) => {
     setSelectedConversation(conversation);
     setCurrentView("chat");
-    
     // Simulate API call to fetch messages for this conversation
     try {
-      // const response = await fetch(`host/api/v1/chat-messages/${conversation.id}`, {
-      //   headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` }
-      // });
-      
-      // Mock data for demonstration
-      await new Promise(resolve => setTimeout(resolve, 500));
-      setMessages(mockMessages);
+      const response: ApiResponse = await chatRelatedApi.getById(conversation.id);
+        
+      setMessages(response.data || []);
     } catch (error) {
       console.error("Failed to fetch messages:", error);
     }
