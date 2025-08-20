@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Search, Filter, ArrowLeft, Send, MoreHorizontal } from "lucide-react";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
@@ -7,6 +7,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { ScrollArea } from "./ui/scroll-area";
+import { ApiResponse } from "../types/common";
+import { userPlansApi } from "../utils/api";
 
 interface ChatConversation {
   id: string;
@@ -180,6 +182,8 @@ export function ChatMessages() {
         
         // Mock data for demonstration
         await new Promise(resolve => setTimeout(resolve, 800));
+
+        const response: ApiResponse = await userPlansApi.getAll();
         
         setConversations(mockConversations);
         setFilteredConversations(mockConversations);
