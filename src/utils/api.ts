@@ -295,4 +295,27 @@ export const usersApi = {
   },
 };
 
+// chat related APIs with offline detection
+export const chatRelatedApi = {
+  // Get chats with offline handling
+  getAllChats: async (params?: {
+    page: number;
+    limit: number;
+  }) => {
+    try {
+      return await api.get('/chat');
+    } catch (error) {
+      if (error instanceof ApiError && error.isNetworkError) {
+        return {
+          success: false,
+          isOffline: true,
+          data: null,
+          message: 'Backend server is offline'
+        };
+      }
+      throw error;
+    }
+  },
+};
+
 export { ApiError };

@@ -8,7 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { ScrollArea } from "./ui/scroll-area";
 import { ApiResponse } from "../types/common";
-import { userPlansApi } from "../utils/api";
+import { chatRelatedApi } from "../utils/api";
 
 interface ChatConversation {
   id: string;
@@ -45,87 +45,11 @@ export function ChatMessages() {
   const [searchCoach, setSearchCoach] = useState("");
   const [searchAthlete, setSearchAthlete] = useState("");
 
-  // Mock conversation data
-  const mockConversations: ChatConversation[] = [
-    {
-      id: "1",
-      coachId: "coach1",
-      coachName: "Seth Cooper",
-      coachUsername: "sethcooper",
-      athleteId: "athlete1",
-      athleteName: "Vijaya Bhaskar",
-      athleteUsername: "vijayab",
-      lastMessage: "Great workout today! Keep up the good work.",
-      lastMessageTime: "2024-08-01T14:30:00Z",
-      messageCount: 45
-    },
-    {
-      id: "2",
-      coachId: "coach1",
-      coachName: "Seth Cooper",
-      coachUsername: "sethcooper",
-      athleteId: "athlete2",
-      athleteName: "Gracie Coleman",
-      athleteUsername: "graciec",
-      lastMessage: "Don't forget about tomorrow's training session.",
-      lastMessageTime: "2024-08-01T12:15:00Z",
-      messageCount: 32
-    },
-    {
-      id: "3",
-      coachId: "coach1",
-      coachName: "Seth Cooper",
-      coachUsername: "sethcooper",
-      athleteId: "athlete3",
-      athleteName: "Sinéad McHone",
-      athleteUsername: "sineadm",
-      lastMessage: "Your progress has been excellent this month.",
-      lastMessageTime: "2024-08-01T10:45:00Z",
-      messageCount: 28
-    },
-    {
-      id: "4",
-      coachId: "coach1",
-      coachName: "Seth Cooper",
-      coachUsername: "sethcooper",
-      athleteId: "athlete4",
-      athleteName: "Juliette Tibaldo",
-      athleteUsername: "juliettet",
-      lastMessage: "Let's adjust your training plan for next week.",
-      lastMessageTime: "2024-08-01T09:20:00Z",
-      messageCount: 51
-    },
-    {
-      id: "5",
-      coachId: "coach1",
-      coachName: "Seth Cooper",
-      coachUsername: "sethcooper",
-      athleteId: "athlete5",
-      athleteName: "Valerie Pei",
-      athleteUsername: "valeriep",
-      lastMessage: "Recovery is just as important as training.",
-      lastMessageTime: "2024-07-31T16:30:00Z",
-      messageCount: 19
-    },
-    {
-      id: "6",
-      coachId: "coach2",
-      coachName: "Michael Johnson",
-      coachUsername: "mjohnson",
-      athleteId: "athlete6",
-      athleteName: "Alex Rodriguez",
-      athleteUsername: "alexr",
-      lastMessage: "See you at the track tomorrow morning.",
-      lastMessageTime: "2024-07-31T15:00:00Z",
-      messageCount: 37
-    }
-  ];
-
   // Mock messages for a conversation
   const mockMessages: ChatMessage[] = [
     {
       id: "1",
-      senderId: "coach1",
+      senderId: "768uiuiuyuky",
       senderName: "Seth Cooper",
       senderType: "COACH",
       message: "Good morning! How are you feeling after yesterday's workout?",
@@ -134,7 +58,7 @@ export function ChatMessages() {
     },
     {
       id: "2",
-      senderId: "athlete1",
+      senderId: "768uiuiuyuky",
       senderName: "Vijaya Bhaskar",
       senderType: "ATHLETE",
       message: "Morning coach! I'm feeling good, a bit sore but that's normal right?",
@@ -175,18 +99,11 @@ export function ChatMessages() {
     const fetchConversations = async () => {
       setIsLoading(true);
       try {
-        // Simulate API call - replace with real API endpoint
-        // const response = await fetch("host/api/v1/chat-messages", {
-        //   headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` }
-        // });
         
-        // Mock data for demonstration
-        await new Promise(resolve => setTimeout(resolve, 800));
-
-        const response: ApiResponse = await userPlansApi.getAll();
+        const response: ApiResponse = await chatRelatedApi.getAllChats();
         
-        setConversations(mockConversations);
-        setFilteredConversations(mockConversations);
+        setConversations(response.data.chats || []);
+        setFilteredConversations(response.data.chats);
       } catch (error) {
         console.error("Failed to fetch conversations:", error);
       } finally {
