@@ -1,7 +1,10 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Shield, Users, Crown, UserCheck, Settings } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Badge } from "./ui/badge";
+import { ApiResponse } from "../types/common";
+import { ApiError, usersApi } from "../utils/api";
+import { toast } from "sonner";
 
 interface Role {
   id: string;
@@ -17,94 +20,41 @@ interface Role {
 export function Roles() {
   const [roles, setRoles] = useState<Role[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // Mock roles data
-  const mockRoles: Role[] = [
-    {
-      id: "1",
-      name: "SUPER_ADMIN",
-      displayName: "Super Administrator",
-      description: "Full system access with all administrative privileges",
-      userCount: 2,
-      permissions: ["READ_ALL", "WRITE_ALL", "DELETE_ALL", "MANAGE_USERS", "MANAGE_ROLES", "MANAGE_SYSTEM"],
-      isActive: true,
-      createdAt: "2024-01-01T00:00:00Z"
-    },
-    {
-      id: "2",
-      name: "ADMIN",
-      displayName: "Administrator",
-      description: "Administrative access to manage users and content",
-      userCount: 5,
-      permissions: ["READ_ALL", "WRITE_ALL", "MANAGE_USERS", "MANAGE_CONTENT"],
-      isActive: true,
-      createdAt: "2024-01-01T00:00:00Z"
-    },
-    {
-      id: "3",
-      name: "COACH",
-      displayName: "Coach",
-      description: "Professional coaches who provide training and guidance",
-      userCount: 247,
-      permissions: ["READ_PROFILE", "WRITE_PROFILE", "MANAGE_SESSIONS", "VIEW_ATHLETES"],
-      isActive: true,
-      createdAt: "2024-01-01T00:00:00Z"
-    },
-    {
-      id: "4",
-      name: "ATHLETE",
-      displayName: "Athlete",
-      description: "Athletes who receive coaching and training",
-      userCount: 1523,
-      permissions: ["READ_PROFILE", "WRITE_PROFILE", "BOOK_SESSIONS", "VIEW_COACHES"],
-      isActive: true,
-      createdAt: "2024-01-01T00:00:00Z"
-    },
-    {
-      id: "5",
-      name: "SALES_AGENT",
-      displayName: "Sales Agent",
-      description: "Sales representatives who manage customer relationships",
-      userCount: 12,
-      permissions: ["READ_CUSTOMERS", "MANAGE_SALES", "VIEW_REPORTS"],
-      isActive: true,
-      createdAt: "2024-01-01T00:00:00Z"
-    },
-    {
-      id: "6",
-      name: "MODERATOR",
-      displayName: "Moderator",
-      description: "Content moderators who review and manage platform content",
-      userCount: 8,
-      permissions: ["READ_CONTENT", "MODERATE_CONTENT", "MANAGE_REPORTS"],
-      isActive: true,
-      createdAt: "2024-01-01T00:00:00Z"
-    }
-  ];
-
-  // Simulate API call to fetch roles
+  // Initial load
   useEffect(() => {
-    const fetchRoles = async () => {
-      setIsLoading(true);
-      try {
-        // Simulate API call - replace with real API endpoint
-        // const response = await fetch("host/api/v1/roles", {
-        //   headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` }
-        // });
-        
-        // Mock data for demonstration
-        await new Promise(resolve => setTimeout(resolve, 800));
-        
-        setRoles(mockRoles);
-      } catch (error) {
-        console.error("Failed to fetch roles:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchRoles();
+    loadRoles()
   }, []);
+
+   // Load stats
+   const loadRoles = async (page = 1) => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      const params = {
+        page,
+        limit: 10,
+      };
+
+      const response: ApiResponse = await usersApi.getUserRoles(params);
+      
+      if (response.success) {
+        setRoles(response.data.roles || []);
+      } else {
+        throw new Error(response.message || 'Failed to load user roles');
+      }
+    } catch (err) {
+      const errorMessage = err instanceof ApiError 
+        ? `${err.message} (${err.status})` 
+        : 'Failed to load user roles';
+      setError(errorMessage);
+      toast.error(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const getRoleIcon = (roleName: string) => {
     switch (roleName) {
@@ -116,7 +66,7 @@ export function Roles() {
         return <UserCheck className="h-5 w-5 text-blue-500" />;
       case "ATHLETE":
         return <Users className="h-5 w-5 text-green-500" />;
-      case "SALES_AGENT":
+      case "AGENT":
         return <Settings className="h-5 w-5 text-purple-500" />;
       case "MODERATOR":
         return <Shield className="h-5 w-5 text-orange-500" />;
@@ -185,13 +135,13 @@ export function Roles() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   {getRoleIcon(role.name)}
-                  <CardTitle className="text-lg">{role.displayName}</CardTitle>
+                  <CardTitle className="text-lg">{role.name}</CardTitle>
                 </div>
                 <Badge 
                   variant="outline"
                   className={getRoleBadgeColor(role.name)}
                 >
-                  {role.isActive ? 'Active' : 'Inactive'}
+                  {'Active'}
                 </Badge>
               </div>
               <CardDescription className="text-sm">
@@ -202,10 +152,10 @@ export function Roles() {
             <CardContent>
               <div className="space-y-4">
                 {/* User Count */}
-                <div className="flex items-center justify-between text-sm">
+                {/* <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Users:</span>
                   <Badge variant="secondary">{role.userCount.toLocaleString()}</Badge>
-                </div>
+                </div> */}
 
                 {/* Permissions */}
                 <div>
@@ -230,7 +180,7 @@ export function Roles() {
 
                 {/* Created Date */}
                 <div className="text-xs text-muted-foreground">
-                  Created: {new Date(role.createdAt).toLocaleDateString()}
+                  Created: {'NA'}
                 </div>
               </div>
             </CardContent>
@@ -239,7 +189,7 @@ export function Roles() {
       </div>
 
       {/* Summary Stats */}
-      <Card>
+      {/* <Card>
         <CardHeader>
           <CardTitle>Role Statistics</CardTitle>
           <CardDescription>
@@ -274,7 +224,7 @@ export function Roles() {
             </div>
           </div>
         </CardContent>
-      </Card>
+      </Card> */}
     </div>
   );
 }

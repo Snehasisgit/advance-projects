@@ -273,6 +273,26 @@ export const usersApi = {
       throw error;
     }
   },
+
+  // Get roles with offline handling
+  getUserRoles: async (params?: {
+    page: number;
+    limit: number;
+  }) => {
+    try {
+      return await api.get('/roles');
+    } catch (error) {
+      if (error instanceof ApiError && error.isNetworkError) {
+        return {
+          success: false,
+          isOffline: true,
+          data: null,
+          message: 'Backend server is offline'
+        };
+      }
+      throw error;
+    }
+  },
 };
 
 export { ApiError };
