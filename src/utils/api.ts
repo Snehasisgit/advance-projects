@@ -231,9 +231,9 @@ export const promotionsApi = {
     api.put('/promotions/bulk/update', { promotionIds, updates }),
 };
 
-// Login API with offline detection
-export const userLoginApi = {
-  // Get all plans with optional filters
+// user related APIs with offline detection
+export const usersApi = {
+  // user login api
   login: async (params?: {
     phoneNumber: number | string;
     password: string;
@@ -254,20 +254,13 @@ export const userLoginApi = {
     }
   },
 
-  // Get plan by ID
-  getById: (id: string) => api.get(`/user-plans/${id}`),
-
-  // Get plans by user type
-  getByUserType: (userType: string, includeDisabled = false) => 
-    api.get(`/user-plans/user-type/${userType}?includeDisabled=${includeDisabled}`),
-
-  // Get default plans
-  getDefaults: () => api.get('/user-plans/public/defaults'),
-
   // Get statistics with offline handling
-  getStatistics: async () => {
+  getUsersStatistics: async (params?: {
+    page: number;
+    limit: number;
+  }) => {
     try {
-      return await api.get('/user-plans/admin/statistics');
+      return await api.get('/auth/user-stats');
     } catch (error) {
       if (error instanceof ApiError && error.isNetworkError) {
         return {
@@ -279,7 +272,7 @@ export const userLoginApi = {
       }
       throw error;
     }
-  }
+  },
 };
 
 export { ApiError };

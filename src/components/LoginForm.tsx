@@ -15,7 +15,7 @@ import { Badge } from "./ui/badge";
 import { CountrySelector } from "./CountrySelector";
 import { toast } from "sonner";
 import { validatePassword, validatePhoneNumber } from "./ValidationUtils";
-import { userLoginApi, ApiError } from "../utils/api";
+import { usersApi, ApiError } from "../utils/api";
 
 interface LoginFormProps {
   onLoginSuccess: () => void;
@@ -80,7 +80,7 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
     }
 
     try {
-      const response: ApiResponse = await userLoginApi.login({
+      const response: ApiResponse = await usersApi.login({
         phoneNumber: fullPhoneNumber.replace(/[^0-9]/g, ""),
         password
       });
