@@ -192,12 +192,12 @@ export function PromotionalCoupons() {
   };
 
   const getCouponStatus = (coupon: PromotionalCoupon) => {
-    if (!coupon.active) return { status: "Disabled", variant: "secondary" as const };
+    // if (!coupon.active) return { status: "Disabled", variant: "secondary" as const };
     
     const now = new Date();
     const expires_at = new Date(coupon.expires_at);
     const starts_at = new Date(coupon.starts_at);
-    
+    if (now <= expires_at && now >= starts_at) return { status: "Active", variant: "default" as const };
     if (now > expires_at) return { status: "Expired", variant: "destructive" as const };
     if (now < starts_at) return { status: "Scheduled", variant: "outline" as const };
     if (coupon.limit_used >= coupon.usage_limit) return { status: "Used Up", variant: "secondary" as const };
