@@ -17,7 +17,7 @@ interface PromotionalCoupon {
   name: string;
   couponId: string;
   description: string;
-  startsAt: string;
+  starts_at: string;
   expires_at: string;
   usage_limit: number;
   limit_used: number;
@@ -46,7 +46,7 @@ export function PromotionalCoupons() {
     name: "",
     couponId: "",
     description: "",
-    startsAt: "",
+    starts_at: "",
     expires_at: "",
     usage_limit: "",
     userType: ""
@@ -100,11 +100,11 @@ export function PromotionalCoupons() {
     if (selectedStatus !== "all") {
       const now = new Date();
       if (selectedStatus === "active") {
-        filtered = filtered.filter(coupon => coupon.active && new Date(coupon.expires_at) > now);
+        filtered = filtered.filter(coupon => new Date(coupon.expires_at) >= now && new Date(coupon.starts_at) <= now);
       } else if (selectedStatus === "expired") {
         filtered = filtered.filter(coupon => new Date(coupon.expires_at) <= now);
       } else if (selectedStatus === "disabled") {
-        filtered = filtered.filter(coupon => !coupon.active);
+        filtered = filtered.filter(coupon => new Date(coupon.starts_at) >= now);
       }
     }
 
@@ -149,7 +149,7 @@ export function PromotionalCoupons() {
         name: "",
         couponId: "",
         description: "",
-        startsAt: "",
+        starts_at: "",
         expires_at: "",
         usage_limit: "",
         userType: ""
@@ -167,7 +167,7 @@ export function PromotionalCoupons() {
       name: coupon.name,
       couponId: coupon.couponId,
       description: coupon.description,
-      startsAt: coupon.startsAt,
+      starts_at: coupon.starts_at,
       expires_at: coupon.expires_at,
       usage_limit: coupon.usage_limit.toString(),
       userType: coupon.userType
@@ -196,10 +196,10 @@ export function PromotionalCoupons() {
     
     const now = new Date();
     const expires_at = new Date(coupon.expires_at);
-    const startsAt = new Date(coupon.startsAt);
+    const starts_at = new Date(coupon.starts_at);
     
     if (now > expires_at) return { status: "Expired", variant: "destructive" as const };
-    if (now < startsAt) return { status: "Scheduled", variant: "outline" as const };
+    if (now < starts_at) return { status: "Scheduled", variant: "outline" as const };
     if (coupon.limit_used >= coupon.usage_limit) return { status: "Used Up", variant: "secondary" as const };
     
     return { status: "Active", variant: "default" as const };
@@ -220,7 +220,7 @@ export function PromotionalCoupons() {
                 name: "",
                 couponId: "",
                 description: "",
-                startsAt: "",
+                starts_at: "",
                 expires_at: "",
                 usage_limit: "",
                 userType: ""
@@ -283,13 +283,13 @@ export function PromotionalCoupons() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <Label htmlFor="startsAt">Starts_at</Label>
+                  <Label htmlFor="starts_at">Starts_at</Label>
                   <div className="relative">
                     <Input
-                      id="startsAt"
+                      id="starts_at"
                       type="date"
-                      value={formData.startsAt}
-                      onChange={(e) => setFormData(prev => ({ ...prev, startsAt: e.target.value }))}
+                      value={formData.starts_at}
+                      onChange={(e) => setFormData(prev => ({ ...prev, starts_at: e.target.value }))}
                       required
                     />
                     <Calendar className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
