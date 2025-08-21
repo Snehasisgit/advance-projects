@@ -363,4 +363,25 @@ export const couponRelatedApi = {
   // getById: (id: string) => api.get(`/chat/${id}`),
 };
 
+// settings related APIs with offline detection
+export const settingsRelatedApi = {
+  // Get notification settings with offline handling
+  getCoachSettings: async (params?: { page: number; limit: number }) => {
+    try {
+      return await api.get("/notifications/defaults/coach");
+    } catch (error) {
+      if (error instanceof ApiError && error.isNetworkError) {
+        return {
+          success: false,
+          isOffline: true,
+          data: null,
+          message: "Backend server is offline",
+        };
+      }
+      throw error;
+    }
+  },
+
+};
+
 export { ApiError };

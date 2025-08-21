@@ -1,9 +1,11 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { ArrowLeft, Save } from "lucide-react";
 import { Button } from "./ui/button";
 import { Card, CardContent } from "./ui/card";
 import { Checkbox } from "./ui/checkbox";
 import { Label } from "./ui/label";
+import { ApiResponse } from "../types/common";
+import { settingsRelatedApi, usersApi } from "../utils/api";
 
 interface CoachNotificationData {
   newMessages: boolean;
@@ -27,13 +29,13 @@ export function CoachNotificationSettings() {
     const fetchSettings = async () => {
       setIsLoading(true);
       try {
-        // Simulate API call - replace with real API endpoint
-        // const response = await fetch("host/api/v1/coach-notification-settings", {
-        //   headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` }
-        // });
-        
-        // Mock data for demonstration
-        await new Promise(resolve => setTimeout(resolve, 800));
+        const response: ApiResponse = await settingsRelatedApi.getCoachSettings();
+      
+        if (response.success) {
+          setSettings(response.data.settings || []);
+        } else {
+          throw new Error(response.message || 'Failed to load user stats');
+        }
         
         // Settings are already set in state with default values
       } catch (error) {
