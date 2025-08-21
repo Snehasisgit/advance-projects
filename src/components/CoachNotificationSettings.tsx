@@ -32,7 +32,7 @@ export function CoachNotificationSettings() {
         const response: ApiResponse = await settingsRelatedApi.getCoachSettings();
       
         if (response.success) {
-          setSettings(response.data.settings || []);
+          setSettings(response.data || []);
         } else {
           throw new Error(response.message || 'Failed to load user stats');
         }
