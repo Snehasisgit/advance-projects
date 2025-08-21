@@ -382,6 +382,23 @@ export const settingsRelatedApi = {
     }
   },
 
+  // Get notification settings with offline handling
+  getAthleteSettings: async (params?: { page: number; limit: number }) => {
+    try {
+      return await api.get("/notifications/defaults/athlete");
+    } catch (error) {
+      if (error instanceof ApiError && error.isNetworkError) {
+        return {
+          success: false,
+          isOffline: true,
+          data: null,
+          message: "Backend server is offline",
+        };
+      }
+      throw error;
+    }
+  },
+
 };
 
 export { ApiError };
