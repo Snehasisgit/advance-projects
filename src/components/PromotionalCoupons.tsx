@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Search, Filter, Plus, MoreHorizontal, Edit, Trash2, ArrowLeft, Calendar } from "lucide-react";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
@@ -9,16 +9,18 @@ import { Textarea } from "./ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
+import { ApiResponse } from "../types/common";
+import { couponRelatedApi } from "../utils/api";
 
 interface PromotionalCoupon {
   id: string;
   name: string;
-  couponCode: string;
+  couponId: string;
   description: string;
   startsAt: string;
-  expiresAt: string;
-  usageLimit: number;
-  limitUsed: number;
+  expires_at: string;
+  usage_limit: number;
+  limit_used: number;
   userType: "COACH" | "ATHLETE" | "AGENT" | "ALL";
   active: boolean;
   createdAt: string;
@@ -33,120 +35,32 @@ export function PromotionalCoupons() {
 
   // Filter states
   const [searchName, setSearchName] = useState("");
-  const [searchCouponCode, setSearchCouponCode] = useState("");
+  const [searchcouponId, setSearchcouponId] = useState("");
   const [selectedUserType, setSelectedUserType] = useState<string>("all");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
-  const [minUsageLimit, setMinUsageLimit] = useState("");
-  const [maxUsageLimit, setMaxUsageLimit] = useState("");
+  const [minusage_limit, setMinusage_limit] = useState("");
+  const [maxusage_limit, setMaxusage_limit] = useState("");
 
   // Form states
   const [formData, setFormData] = useState({
     name: "",
-    couponCode: "",
+    couponId: "",
     description: "",
     startsAt: "",
-    expiresAt: "",
-    usageLimit: "",
+    expires_at: "",
+    usage_limit: "",
     userType: ""
   });
-
-  // Mock coupon data
-  const mockCoupons: PromotionalCoupon[] = [
-    {
-      id: "1",
-      name: "365 Day Free Subscription",
-      couponCode: "365Free",
-      description: "365 Days Free",
-      startsAt: "2024-01-01",
-      expiresAt: "2026-03-25",
-      usageLimit: 1000,
-      limitUsed: 7,
-      userType: "ALL",
-      active: true,
-      createdAt: "2024-01-01"
-    },
-    {
-      id: "2",
-      name: "90 Days Free",
-      couponCode: "90DayFree",
-      description: "90 Days Free",
-      startsAt: "2024-01-01",
-      expiresAt: "2025-03-16",
-      usageLimit: 1000,
-      limitUsed: 33,
-      userType: "COACH",
-      active: true,
-      createdAt: "2024-01-01"
-    },
-    {
-      id: "3",
-      name: "90 Days Free",
-      couponCode: "90Days",
-      description: "90 Days Free",
-      startsAt: "2024-01-01",
-      expiresAt: "2027-05-15",
-      usageLimit: 1000,
-      limitUsed: 11,
-      userType: "ATHLETE",
-      active: true,
-      createdAt: "2024-01-01"
-    },
-    {
-      id: "4",
-      name: "Briarwood Christian",
-      couponCode: "BC365",
-      description: "365 Days Free",
-      startsAt: "2024-01-01",
-      expiresAt: "2025-06-25",
-      usageLimit: 5,
-      limitUsed: 1,
-      userType: "COACH",
-      active: true,
-      createdAt: "2024-01-01"
-    },
-    {
-      id: "5",
-      name: "Lanier HS",
-      couponCode: "LHS1YF",
-      description: "1 Year Free Coachable Coupon",
-      startsAt: "2024-01-01",
-      expiresAt: "2025-11-30",
-      usageLimit: 40,
-      limitUsed: 8,
-      userType: "COACH",
-      active: true,
-      createdAt: "2024-01-01"
-    },
-    {
-      id: "6",
-      name: "Life Time Membership",
-      couponCode: "LifeTime",
-      description: "LifeTime Membership",
-      startsAt: "2024-01-01",
-      expiresAt: "2027-05-06",
-      usageLimit: 20,
-      limitUsed: 0,
-      userType: "ALL",
-      active: false,
-      createdAt: "2024-01-01"
-    }
-  ];
 
   // Simulate API call to fetch coupons
   useEffect(() => {
     const fetchCoupons = async () => {
       setIsLoading(true);
       try {
-        // Simulate API call - replace with real API endpoint
-        // const response = await fetch("host/api/v1/promotional-coupons", {
-        //   headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` }
-        // });
+        const response: ApiResponse = await couponRelatedApi.getAllCoupons();
         
-        // Mock data for demonstration
-        await new Promise(resolve => setTimeout(resolve, 800));
-        
-        setCoupons(mockCoupons);
-        setFilteredCoupons(mockCoupons);
+        setCoupons(response.data.promotions || []);
+        setFilteredCoupons(response.data.promotions || []);
       } catch (error) {
         console.error("Failed to fetch coupons:", error);
       } finally {
@@ -171,9 +85,9 @@ export function PromotionalCoupons() {
     }
 
     // Coupon code search
-    if (searchCouponCode) {
+    if (searchcouponId) {
       filtered = filtered.filter(coupon => 
-        coupon.couponCode.toLowerCase().includes(searchCouponCode.toLowerCase())
+        coupon.couponId.toLowerCase().includes(searchcouponId.toLowerCase())
       );
     }
 
@@ -186,32 +100,32 @@ export function PromotionalCoupons() {
     if (selectedStatus !== "all") {
       const now = new Date();
       if (selectedStatus === "active") {
-        filtered = filtered.filter(coupon => coupon.active && new Date(coupon.expiresAt) > now);
+        filtered = filtered.filter(coupon => coupon.active && new Date(coupon.expires_at) > now);
       } else if (selectedStatus === "expired") {
-        filtered = filtered.filter(coupon => new Date(coupon.expiresAt) <= now);
+        filtered = filtered.filter(coupon => new Date(coupon.expires_at) <= now);
       } else if (selectedStatus === "disabled") {
         filtered = filtered.filter(coupon => !coupon.active);
       }
     }
 
     // Usage limit filter
-    if (minUsageLimit) {
-      filtered = filtered.filter(coupon => coupon.usageLimit >= parseInt(minUsageLimit));
+    if (minusage_limit) {
+      filtered = filtered.filter(coupon => coupon.usage_limit >= parseInt(minusage_limit));
     }
-    if (maxUsageLimit) {
-      filtered = filtered.filter(coupon => coupon.usageLimit <= parseInt(maxUsageLimit));
+    if (maxusage_limit) {
+      filtered = filtered.filter(coupon => coupon.usage_limit <= parseInt(maxusage_limit));
     }
 
     setFilteredCoupons(filtered);
-  }, [coupons, searchName, searchCouponCode, selectedUserType, selectedStatus, minUsageLimit, maxUsageLimit]);
+  }, [coupons, searchName, searchcouponId, selectedUserType, selectedStatus, minusage_limit, maxusage_limit]);
 
   const clearFilters = () => {
     setSearchName("");
-    setSearchCouponCode("");
+    setSearchcouponId("");
     setSelectedUserType("all");
     setSelectedStatus("all");
-    setMinUsageLimit("");
-    setMaxUsageLimit("");
+    setMinusage_limit("");
+    setMaxusage_limit("");
   };
 
   const handleFormSubmit = async (e: React.FormEvent) => {
@@ -233,11 +147,11 @@ export function PromotionalCoupons() {
       // Reset form and go back to list
       setFormData({
         name: "",
-        couponCode: "",
+        couponId: "",
         description: "",
         startsAt: "",
-        expiresAt: "",
-        usageLimit: "",
+        expires_at: "",
+        usage_limit: "",
         userType: ""
       });
       setEditingCoupon(null);
@@ -251,11 +165,11 @@ export function PromotionalCoupons() {
     setEditingCoupon(coupon);
     setFormData({
       name: coupon.name,
-      couponCode: coupon.couponCode,
+      couponId: coupon.couponId,
       description: coupon.description,
       startsAt: coupon.startsAt,
-      expiresAt: coupon.expiresAt,
-      usageLimit: coupon.usageLimit.toString(),
+      expires_at: coupon.expires_at,
+      usage_limit: coupon.usage_limit.toString(),
       userType: coupon.userType
     });
     setCurrentView("edit");
@@ -281,12 +195,12 @@ export function PromotionalCoupons() {
     if (!coupon.active) return { status: "Disabled", variant: "secondary" as const };
     
     const now = new Date();
-    const expiresAt = new Date(coupon.expiresAt);
+    const expires_at = new Date(coupon.expires_at);
     const startsAt = new Date(coupon.startsAt);
     
-    if (now > expiresAt) return { status: "Expired", variant: "destructive" as const };
+    if (now > expires_at) return { status: "Expired", variant: "destructive" as const };
     if (now < startsAt) return { status: "Scheduled", variant: "outline" as const };
-    if (coupon.limitUsed >= coupon.usageLimit) return { status: "Used Up", variant: "secondary" as const };
+    if (coupon.limit_used >= coupon.usage_limit) return { status: "Used Up", variant: "secondary" as const };
     
     return { status: "Active", variant: "default" as const };
   };
@@ -304,11 +218,11 @@ export function PromotionalCoupons() {
               setEditingCoupon(null);
               setFormData({
                 name: "",
-                couponCode: "",
+                couponId: "",
                 description: "",
                 startsAt: "",
-                expiresAt: "",
-                usageLimit: "",
+                expires_at: "",
+                usage_limit: "",
                 userType: ""
               });
             }}
@@ -346,11 +260,11 @@ export function PromotionalCoupons() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="couponCode">Coupon code</Label>
+                <Label htmlFor="couponId">Coupon code</Label>
                 <Input
-                  id="couponCode"
-                  value={formData.couponCode}
-                  onChange={(e) => setFormData(prev => ({ ...prev, couponCode: e.target.value }))}
+                  id="couponId"
+                  value={formData.couponId}
+                  onChange={(e) => setFormData(prev => ({ ...prev, couponId: e.target.value }))}
                   placeholder="Enter coupon code"
                   required
                 />
@@ -383,13 +297,13 @@ export function PromotionalCoupons() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="expiresAt">Expires_at</Label>
+                  <Label htmlFor="expires_at">Expires_at</Label>
                   <div className="relative">
                     <Input
-                      id="expiresAt"
+                      id="expires_at"
                       type="date"
-                      value={formData.expiresAt}
-                      onChange={(e) => setFormData(prev => ({ ...prev, expiresAt: e.target.value }))}
+                      value={formData.expires_at}
+                      onChange={(e) => setFormData(prev => ({ ...prev, expires_at: e.target.value }))}
                       required
                     />
                     <Calendar className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
@@ -398,13 +312,13 @@ export function PromotionalCoupons() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="usageLimit">Usage Limit</Label>
+                <Label htmlFor="usage_limit">Usage Limit</Label>
                 <Input
-                  id="usageLimit"
+                  id="usage_limit"
                   type="number"
                   min="1"
-                  value={formData.usageLimit}
-                  onChange={(e) => setFormData(prev => ({ ...prev, usageLimit: e.target.value }))}
+                  value={formData.usage_limit}
+                  onChange={(e) => setFormData(prev => ({ ...prev, usage_limit: e.target.value }))}
                   placeholder="Enter usage limit"
                   required
                 />
@@ -523,8 +437,8 @@ export function PromotionalCoupons() {
               <label className="text-sm mb-2 block">Coupon Code</label>
               <Input
                 placeholder="Search code..."
-                value={searchCouponCode}
-                onChange={(e) => setSearchCouponCode(e.target.value)}
+                value={searchcouponId}
+                onChange={(e) => setSearchcouponId(e.target.value)}
               />
             </div>
 
@@ -564,8 +478,8 @@ export function PromotionalCoupons() {
               <Input
                 type="number"
                 placeholder="Min limit"
-                value={minUsageLimit}
-                onChange={(e) => setMinUsageLimit(e.target.value)}
+                value={minusage_limit}
+                onChange={(e) => setMinusage_limit(e.target.value)}
               />
             </div>
 
@@ -574,8 +488,8 @@ export function PromotionalCoupons() {
               <Input
                 type="number"
                 placeholder="Max limit"
-                value={maxUsageLimit}
-                onChange={(e) => setMaxUsageLimit(e.target.value)}
+                value={maxusage_limit}
+                onChange={(e) => setMaxusage_limit(e.target.value)}
               />
             </div>
           </div>
@@ -619,15 +533,15 @@ export function PromotionalCoupons() {
                     return (
                       <TableRow key={coupon.id}>
                         <TableCell>{coupon.name}</TableCell>
-                        <TableCell className="font-mono text-sm">{coupon.couponCode}</TableCell>
+                        <TableCell className="font-mono text-sm">{coupon.couponId}</TableCell>
                         <TableCell>
                           <div className="max-w-[200px] truncate" title={coupon.description}>
                             {coupon.description}
                           </div>
                         </TableCell>
-                        <TableCell>{coupon.expiresAt}</TableCell>
-                        <TableCell>{coupon.limitUsed}</TableCell>
-                        <TableCell>{coupon.usageLimit}</TableCell>
+                        <TableCell>{coupon.expires_at}</TableCell>
+                        <TableCell>{coupon.limit_used}</TableCell>
+                        <TableCell>{coupon.usage_limit}</TableCell>
                         <TableCell>
                           <Badge 
                             variant={

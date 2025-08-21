@@ -45,55 +45,6 @@ export function ChatMessages() {
   const [searchCoach, setSearchCoach] = useState("");
   const [searchAthlete, setSearchAthlete] = useState("");
 
-  // Mock messages for a conversation
-  const mockMessages: ChatMessage[] = [
-    {
-      id: "1",
-      senderId: "768uiuiuyuky",
-      senderName: "Seth Cooper",
-      senderType: "COACH",
-      message: "Good morning! How are you feeling after yesterday's workout?",
-      timestamp: "2024-08-01T08:00:00Z",
-      read: true
-    },
-    {
-      id: "2",
-      senderId: "768uiuiuyuky",
-      senderName: "Vijaya Bhaskar",
-      senderType: "ATHLETE",
-      message: "Morning coach! I'm feeling good, a bit sore but that's normal right?",
-      timestamp: "2024-08-01T08:15:00Z",
-      read: true
-    },
-    {
-      id: "3",
-      senderId: "coach1",
-      senderName: "Seth Cooper",
-      senderType: "COACH",
-      message: "Absolutely! That means you pushed yourself. Make sure to stretch and hydrate well today.",
-      timestamp: "2024-08-01T08:20:00Z",
-      read: true
-    },
-    {
-      id: "4",
-      senderId: "athlete1",
-      senderName: "Vijaya Bhaskar",
-      senderType: "ATHLETE",
-      message: "Will do! What's the plan for tomorrow's session?",
-      timestamp: "2024-08-01T14:00:00Z",
-      read: true
-    },
-    {
-      id: "5",
-      senderId: "coach1",
-      senderName: "Seth Cooper",
-      senderType: "COACH",
-      message: "Great workout today! Keep up the good work.",
-      timestamp: "2024-08-01T14:30:00Z",
-      read: false
-    }
-  ];
-
   // Simulate API call to fetch conversations
   useEffect(() => {
     const fetchConversations = async () => {
