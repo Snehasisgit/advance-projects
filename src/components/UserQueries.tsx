@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { 
   ArrowLeft, 
   Download, 
@@ -22,6 +22,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
 import { toast } from "sonner";
+import { ApiResponse } from "../types/common";
+import { queriesRelatedApi } from "../utils/api";
 
 interface QueryAttachment {
   id: string;
@@ -125,7 +127,8 @@ const mockQueries: UserQuery[] = [
 ];
 
 export function UserQueries() {
-  const [queries] = useState<UserQuery[]>(mockQueries);
+  const [queries, setQueries] = useState<UserQuery[]>(mockQueries);
+  const [isLoading, setIsLoading] = useState(true);
   const [filteredQueries, setFilteredQueries] = useState<UserQuery[]>(mockQueries);
   const [selectedQuery, setSelectedQuery] = useState<UserQuery | null>(null);
   const [showFilters, setShowFilters] = useState(false);
@@ -134,6 +137,31 @@ export function UserQueries() {
   const [replyMessage, setReplyMessage] = useState("");
   const [filterName, setFilterName] = useState("");
   const [filterEmail, setFilterEmail] = useState("");
+
+  // Simulate API call to fetch queries
+  useEffect(() => {
+    const fetchQueries = async () => {
+      setIsLoading(true);
+      try {
+        const response: ApiResponse = await queriesRelatedApi.getAllQueries();
+      
+        if (response.success) {
+          setQueries(response.data.queries || []);
+          setFilteredQueries(response.data.queries || []);
+        } else {
+          throw new Error(response.message || 'Failed to load user queries');
+        }
+        
+        // Queries are already set in state with default values matching the image
+      } catch (error) {
+        console.error("Failed to fetch Queries:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchQueries();
+  }, []);
 
   // Apply filters
   const applyFilters = () => {

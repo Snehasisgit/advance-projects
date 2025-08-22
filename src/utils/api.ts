@@ -363,6 +363,29 @@ export const couponRelatedApi = {
   // getById: (id: string) => api.get(`/chat/${id}`),
 };
 
+// user queries related APIs with offline detection
+export const queriesRelatedApi = {
+  // Get user queries with offline handling
+  getAllQueries: async (params?: { page: number; limit: number }) => {
+    try {
+      return await api.get("/queries");
+    } catch (error) {
+      if (error instanceof ApiError && error.isNetworkError) {
+        return {
+          success: false,
+          isOffline: true,
+          data: null,
+          message: "Backend server is offline",
+        };
+      }
+      throw error;
+    }
+  },
+
+  // Get chat by ID
+  // getById: (id: string) => api.get(`/chat/${id}`),
+};
+
 // settings related APIs with offline detection
 export const settingsRelatedApi = {
   // Get notification settings with offline handling
