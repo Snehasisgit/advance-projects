@@ -382,6 +382,9 @@ export const queriesRelatedApi = {
     }
   },
 
+  // send reply
+  sendReply: (replyData: any) => api.post(`/queries/${replyData.id}/reply`, replyData),
+
   // Get chat by ID
   // getById: (id: string) => api.get(`/chat/${id}`),
 };

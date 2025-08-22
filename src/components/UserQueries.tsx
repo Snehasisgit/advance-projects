@@ -1,26 +1,51 @@
 import React, { useEffect, useState } from "react";
-import { 
-  ArrowLeft, 
-  Download, 
-  Filter, 
-  Mail, 
-  MoreHorizontal, 
-  Search, 
-  Send, 
+import {
+  ArrowLeft,
+  Download,
+  Filter,
+  Mail,
+  MoreHorizontal,
+  Search,
+  Send,
   X,
   FileText,
   Image as ImageIcon,
-  File
+  File,
 } from "lucide-react";
 import { Button } from "./ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "./ui/card";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Textarea } from "./ui/textarea";
 import { Badge } from "./ui/badge";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./ui/table";
 import { toast } from "sonner";
 import { ApiResponse } from "../types/common";
 import { queriesRelatedApi } from "../utils/api";
@@ -29,7 +54,7 @@ interface QueryAttachment {
   id: string;
   name: string;
   size: string;
-  type: 'image' | 'document' | 'other';
+  type: "image" | "document" | "other";
   url: string;
 }
 
@@ -50,7 +75,8 @@ const mockQueries: UserQuery[] = [
     name: "Bernard Chevis",
     email: "Bchevis@duncanvillesd.org",
     subject: "canceling",
-    message: "Good morning.<br>I would like to cancel this service. I haven't been able to use it.<br><br>",
+    message:
+      "Good morning.<br>I would like to cancel this service. I haven't been able to use it.<br><br>",
     sentReply: false,
     dateCreated: "2023-09-28T12:00:21.632Z",
     attachments: [
@@ -58,10 +84,10 @@ const mockQueries: UserQuery[] = [
         id: "att1",
         name: "cancellation_request.pdf",
         size: "245 KB",
-        type: 'document',
-        url: "/downloads/cancellation_request.pdf"
-      }
-    ]
+        type: "document",
+        url: "/downloads/cancellation_request.pdf",
+      },
+    ],
   },
   {
     id: "2",
@@ -70,7 +96,7 @@ const mockQueries: UserQuery[] = [
     subject: "checking flow",
     message: "With <b>coroutine&nbsp;</b><br>",
     sentReply: false,
-    dateCreated: "2023-09-27T15:30:45.123Z"
+    dateCreated: "2023-09-27T15:30:45.123Z",
   },
   {
     id: "3",
@@ -85,17 +111,17 @@ const mockQueries: UserQuery[] = [
         id: "att2",
         name: "ninja_screenshot.png",
         size: "1.2 MB",
-        type: 'image',
-        url: "/downloads/ninja_screenshot.png"
+        type: "image",
+        url: "/downloads/ninja_screenshot.png",
       },
       {
         id: "att3",
         name: "feedback_notes.docx",
         size: "85 KB",
-        type: 'document',
-        url: "/downloads/feedback_notes.docx"
-      }
-    ]
+        type: "document",
+        url: "/downloads/feedback_notes.docx",
+      },
+    ],
   },
   {
     id: "4",
@@ -104,7 +130,7 @@ const mockQueries: UserQuery[] = [
     subject: "feedback",
     message: "I have some suggestions for improvement&nbsp;",
     sentReply: false,
-    dateCreated: "2023-09-25T14:20:33.789Z"
+    dateCreated: "2023-09-25T14:20:33.789Z",
   },
   {
     id: "5",
@@ -113,7 +139,7 @@ const mockQueries: UserQuery[] = [
     subject: "my sub",
     message: "my message",
     sentReply: false,
-    dateCreated: "2023-09-24T11:45:12.345Z"
+    dateCreated: "2023-09-24T11:45:12.345Z",
   },
   {
     id: "6",
@@ -122,14 +148,15 @@ const mockQueries: UserQuery[] = [
     subject: "hi trey testing from analysis contact us",
     message: "hi trey testing from analysis contact us",
     sentReply: false,
-    dateCreated: "2023-09-23T16:10:55.678Z"
-  }
+    dateCreated: "2023-09-23T16:10:55.678Z",
+  },
 ];
 
 export function UserQueries() {
   const [queries, setQueries] = useState<UserQuery[]>(mockQueries);
   const [isLoading, setIsLoading] = useState(true);
-  const [filteredQueries, setFilteredQueries] = useState<UserQuery[]>(mockQueries);
+  const [filteredQueries, setFilteredQueries] =
+    useState<UserQuery[]>(mockQueries);
   const [selectedQuery, setSelectedQuery] = useState<UserQuery | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const [replyModalOpen, setReplyModalOpen] = useState(false);
@@ -144,14 +171,14 @@ export function UserQueries() {
       setIsLoading(true);
       try {
         const response: ApiResponse = await queriesRelatedApi.getAllQueries();
-      
+
         if (response.success) {
           setQueries(response.data.queries || []);
           setFilteredQueries(response.data.queries || []);
         } else {
-          throw new Error(response.message || 'Failed to load user queries');
+          throw new Error(response.message || "Failed to load user queries");
         }
-        
+
         // Queries are already set in state with default values matching the image
       } catch (error) {
         console.error("Failed to fetch Queries:", error);
@@ -168,13 +195,13 @@ export function UserQueries() {
     let filtered = queries;
 
     if (filterName.trim()) {
-      filtered = filtered.filter(query => 
+      filtered = filtered.filter((query) =>
         query.name.toLowerCase().includes(filterName.toLowerCase())
       );
     }
 
     if (filterEmail.trim()) {
-      filtered = filtered.filter(query => 
+      filtered = filtered.filter((query) =>
         query.email.toLowerCase().includes(filterEmail.toLowerCase())
       );
     }
@@ -199,33 +226,47 @@ export function UserQueries() {
 
     try {
       // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // Update query status
-      const updatedQueries = queries.map(q => 
-        q.id === selectedQuery.id ? { ...q, sentReply: true } : q
-      );
-      setFilteredQueries(updatedQueries.filter(q => {
-        let matches = true;
-        if (filterName.trim()) {
-          matches = matches && q.name.toLowerCase().includes(filterName.toLowerCase());
-        }
-        if (filterEmail.trim()) {
-          matches = matches && q.email.toLowerCase().includes(filterEmail.toLowerCase());
-        }
-        return matches;
-      }));
-
-      if (selectedQuery) {
-        setSelectedQuery({ ...selectedQuery, sentReply: true });
+      const replyData = {
+        id: selectedQuery.id,
+        reply: replyMessage
       }
+      const response: ApiResponse = await queriesRelatedApi.sendReply(replyData);
 
-      toast.success("Reply sent successfully!");
-      setReplyModalOpen(false);
-      setReplySubject("");
-      setReplyMessage("");
+      if (response.success) {
+        // Update query status
+        const updatedQueries = queries.map((q) =>
+          q.id === selectedQuery.id ? { ...q, sentReply: true } : q
+        );
+        setFilteredQueries(
+          updatedQueries.filter((q) => {
+            let matches = true;
+            if (filterName.trim()) {
+              matches =
+                matches &&
+                q.name.toLowerCase().includes(filterName.toLowerCase());
+            }
+            if (filterEmail.trim()) {
+              matches =
+                matches &&
+                q.email.toLowerCase().includes(filterEmail.toLowerCase());
+            }
+            return matches;
+          })
+        );
+
+        if (selectedQuery) {
+          setSelectedQuery({ ...selectedQuery, sentReply: true });
+        }
+
+        toast.success("Reply sent successfully!");
+        setReplyModalOpen(false);
+        setReplySubject("");
+        setReplyMessage("");
+      } else {
+        throw new Error(response.message || "Failed to send reply");
+      }
     } catch (error) {
-      toast.error("Failed to send reply. Please try again.");
+      toast.error(error.message || "Failed to send reply. Please try again.");
     }
   };
 
@@ -233,9 +274,9 @@ export function UserQueries() {
   const handleDownload = (attachment: QueryAttachment) => {
     // In a real application, this would trigger an actual download
     toast.success(`Downloading ${attachment.name}...`);
-    
+
     // Simulate download
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = attachment.url;
     link.download = attachment.name;
     document.body.appendChild(link);
@@ -246,9 +287,9 @@ export function UserQueries() {
   // Get file icon based on type
   const getFileIcon = (type: string) => {
     switch (type) {
-      case 'image':
+      case "image":
         return <ImageIcon className="h-8 w-8 text-blue-500" />;
-      case 'document':
+      case "document":
         return <FileText className="h-8 w-8 text-red-500" />;
       default:
         return <File className="h-8 w-8 text-gray-500" />;
@@ -268,8 +309,8 @@ export function UserQueries() {
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center gap-4">
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             size="sm"
             onClick={() => setSelectedQuery(null)}
             className="flex items-center gap-2"
@@ -278,9 +319,9 @@ export function UserQueries() {
             Back to List
           </Button>
           <div>
-            <img 
-              src="https://admin.coachable-app.com/images/logo.jpeg" 
-              alt="Coachable Logo" 
+            <img
+              src="https://admin.coachable-app.com/images/logo.jpeg"
+              alt="Coachable Logo"
               className="h-8 w-auto"
             />
           </div>
@@ -291,9 +332,11 @@ export function UserQueries() {
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle className="text-2xl">Query Details</CardTitle>
-              <CardDescription>User feedback and support request information</CardDescription>
+              <CardDescription>
+                User feedback and support request information
+              </CardDescription>
             </div>
-            <Button 
+            <Button
               onClick={() => openReplyModal(selectedQuery)}
               className="bg-orange-500 hover:bg-orange-600 text-white"
             >
@@ -305,21 +348,31 @@ export function UserQueries() {
             {/* Basic Information */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <Label className="text-sm font-medium text-muted-foreground">NAME</Label>
+                <Label className="text-sm font-medium text-muted-foreground">
+                  NAME
+                </Label>
                 <p className="mt-1">{selectedQuery.name}</p>
               </div>
               <div>
-                <Label className="text-sm font-medium text-muted-foreground">EMAIL</Label>
+                <Label className="text-sm font-medium text-muted-foreground">
+                  EMAIL
+                </Label>
                 <p className="mt-1">{selectedQuery.email}</p>
               </div>
               <div>
-                <Label className="text-sm font-medium text-muted-foreground">SUBJECT</Label>
+                <Label className="text-sm font-medium text-muted-foreground">
+                  SUBJECT
+                </Label>
                 <p className="mt-1">{selectedQuery.subject}</p>
               </div>
               <div>
-                <Label className="text-sm font-medium text-muted-foreground">SENT REPLY</Label>
+                <Label className="text-sm font-medium text-muted-foreground">
+                  SENT REPLY
+                </Label>
                 <div className="mt-1">
-                  <Badge variant={selectedQuery.sentReply ? "default" : "secondary"}>
+                  <Badge
+                    variant={selectedQuery.sentReply ? "default" : "secondary"}
+                  >
                     {selectedQuery.sentReply ? "Yes" : "No"}
                   </Badge>
                 </div>
@@ -328,8 +381,10 @@ export function UserQueries() {
 
             {/* Message */}
             <div>
-              <Label className="text-sm font-medium text-muted-foreground">MESSAGE</Label>
-              <div 
+              <Label className="text-sm font-medium text-muted-foreground">
+                MESSAGE
+              </Label>
+              <div
                 className="mt-1 p-4 bg-muted rounded-lg"
                 dangerouslySetInnerHTML={{ __html: selectedQuery.message }}
               />
@@ -337,41 +392,50 @@ export function UserQueries() {
 
             {/* Date Created */}
             <div>
-              <Label className="text-sm font-medium text-muted-foreground">DATE CREATED</Label>
-              <p className="mt-1">{new Date(selectedQuery.dateCreated).toLocaleString()}</p>
+              <Label className="text-sm font-medium text-muted-foreground">
+                DATE CREATED
+              </Label>
+              <p className="mt-1">
+                {new Date(selectedQuery.dateCreated).toLocaleString()}
+              </p>
             </div>
 
             {/* File Attachments */}
-            {selectedQuery.attachments && selectedQuery.attachments.length > 0 && (
-              <div>
-                <Label className="text-sm font-medium text-muted-foreground">FILE ATTACHMENT</Label>
-                <div className="mt-4 space-y-3">
-                  {selectedQuery.attachments.map((attachment) => (
-                    <div 
-                      key={attachment.id}
-                      className="flex items-center justify-between p-4 bg-muted rounded-lg border"
-                    >
-                      <div className="flex items-center gap-3">
-                        {getFileIcon(attachment.type)}
-                        <div>
-                          <p className="font-medium">{attachment.name}</p>
-                          <p className="text-sm text-muted-foreground">{attachment.size}</p>
-                        </div>
-                      </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleDownload(attachment)}
-                        className="flex items-center gap-2"
+            {selectedQuery.attachments &&
+              selectedQuery.attachments.length > 0 && (
+                <div>
+                  <Label className="text-sm font-medium text-muted-foreground">
+                    FILE ATTACHMENT
+                  </Label>
+                  <div className="mt-4 space-y-3">
+                    {selectedQuery.attachments.map((attachment) => (
+                      <div
+                        key={attachment.id}
+                        className="flex items-center justify-between p-4 bg-muted rounded-lg border"
                       >
-                        <Download className="h-4 w-4" />
-                        Download
-                      </Button>
-                    </div>
-                  ))}
+                        <div className="flex items-center gap-3">
+                          {getFileIcon(attachment.type)}
+                          <div>
+                            <p className="font-medium">{attachment.name}</p>
+                            <p className="text-sm text-muted-foreground">
+                              {attachment.size}
+                            </p>
+                          </div>
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDownload(attachment)}
+                          className="flex items-center gap-2"
+                        >
+                          <Download className="h-4 w-4" />
+                          Download
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
           </CardContent>
         </Card>
       </div>
@@ -383,14 +447,16 @@ export function UserQueries() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <img 
-            src="https://admin.coachable-app.com/images/logo.jpeg" 
-            alt="Coachable Logo" 
+          <img
+            src="https://admin.coachable-app.com/images/logo.jpeg"
+            alt="Coachable Logo"
             className="h-8 w-auto"
           />
           <div>
             <h1 className="text-3xl font-bold">User Queries</h1>
-            <p className="text-muted-foreground">Manage user feedback and support requests</p>
+            <p className="text-muted-foreground">
+              Manage user feedback and support requests
+            </p>
           </div>
         </div>
       </div>
@@ -400,14 +466,16 @@ export function UserQueries() {
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle className="flex items-center gap-2">
-              List 
+              List
               <Badge variant="secondary" className="bg-blue-100 text-blue-800">
                 {filteredQueries.length}
               </Badge>
             </CardTitle>
-            <CardDescription>All user queries and feedback submissions</CardDescription>
+            <CardDescription>
+              All user queries and feedback submissions
+            </CardDescription>
           </div>
-          <Button 
+          <Button
             variant="outline"
             onClick={() => setShowFilters(!showFilters)}
             className="flex items-center gap-2"
@@ -443,8 +511,8 @@ export function UserQueries() {
                 <Button onClick={applyFilters} className="flex-1">
                   Apply Filters
                 </Button>
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   onClick={clearFilters}
                   className="px-3"
                 >
@@ -481,30 +549,34 @@ export function UserQueries() {
                   </TableRow>
                 ) : (
                   filteredQueries.map((query) => (
-                    <TableRow 
-                      key={query.id} 
+                    <TableRow
+                      key={query.id}
                       className="cursor-pointer hover:bg-muted/50"
                       onClick={() => setSelectedQuery(query)}
                     >
-                      <TableCell className="font-medium">{query.name}</TableCell>
+                      <TableCell className="font-medium">
+                        {query.name}
+                      </TableCell>
                       <TableCell>{query.email}</TableCell>
                       <TableCell>{query.subject}</TableCell>
                       <TableCell className="max-w-[300px]">
-                        <div 
+                        <div
                           className="truncate"
                           dangerouslySetInnerHTML={{ __html: query.message }}
                         />
                       </TableCell>
                       <TableCell>
-                        <Badge variant={query.sentReply ? "default" : "secondary"}>
+                        <Badge
+                          variant={query.sentReply ? "default" : "secondary"}
+                        >
                           {query.sentReply ? "Yes" : "No"}
                         </Badge>
                       </TableCell>
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button 
-                              variant="ghost" 
+                            <Button
+                              variant="ghost"
                               className="h-8 w-8 p-0"
                               onClick={(e) => e.stopPropagation()}
                             >
@@ -512,10 +584,14 @@ export function UserQueries() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => setSelectedQuery(query)}>
+                            <DropdownMenuItem
+                              onClick={() => setSelectedQuery(query)}
+                            >
                               View Details
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => openReplyModal(query)}>
+                            <DropdownMenuItem
+                              onClick={() => openReplyModal(query)}
+                            >
                               <Mail className="h-4 w-4 mr-2" />
                               Send Reply
                             </DropdownMenuItem>
@@ -540,7 +616,8 @@ export function UserQueries() {
               Send Reply
             </DialogTitle>
             <DialogDescription>
-              Send an email reply to {selectedQuery?.name} ({selectedQuery?.email})
+              Send an email reply to {selectedQuery?.name} (
+              {selectedQuery?.email})
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -564,13 +641,13 @@ export function UserQueries() {
               />
             </div>
             <div className="flex justify-end gap-2">
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 onClick={() => setReplyModalOpen(false)}
               >
                 Cancel
               </Button>
-              <Button 
+              <Button
                 onClick={handleSendReply}
                 className="bg-orange-500 hover:bg-orange-600 text-white"
               >
