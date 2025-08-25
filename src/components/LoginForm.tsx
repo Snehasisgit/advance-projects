@@ -72,9 +72,7 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
     // Validate password
     const passwordValidation = validatePassword(password);
     if (!passwordValidation.isValid) {
-      setError(
-        passwordValidation.errors[0] || "Please enter a valid password"
-      );
+      setError(passwordValidation.errors[0] || "Please enter a valid password");
       setIsLoading(false);
       return;
     }
@@ -82,9 +80,9 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
     try {
       const response: ApiResponse = await usersApi.login({
         phoneNumber: fullPhoneNumber.replace(/[^0-9]/g, ""),
-        password
+        password,
       });
-      
+
       // // Simulate successful response
       // const mockResponse = {
       //   success: true,
@@ -136,12 +134,13 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
         <CardContent className="space-y-4">
           {error && (
             <Alert variant="destructive">
-              <AlertDescription className="text-destructive">{error}</AlertDescription>
+              <AlertDescription className="text-destructive">
+                {error}
+              </AlertDescription>
             </Alert>
           )}
           <div className="pt-4 border-t">
-            <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-            </div>
+            <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground"></div>
           </div>
         </CardContent>
         <CardContent>

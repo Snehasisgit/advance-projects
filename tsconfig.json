@@ -1,11 +1,7 @@
 {
   "compilerOptions": {
     "target": "es5",
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "es6"
-    ],
+    "lib": ["dom", "dom.iterable", "es6"],
     "allowJs": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
@@ -24,15 +20,6 @@
       "@/*": ["./*"]
     }
   },
-  "include": [
-    "App.tsx",
-    "components/**/*",
-    "src/utils/**/*",
-    "styles/**/*",
-    "public/index.html"
-  ],
-  "exclude": [
-    "src",
-    "node_modules"
-  ]
+  "include": ["src/**/*", "components/**/*", "styles/**/*", "App.tsx"],
+  "exclude": ["node_modules", "build", "dist"]
 }

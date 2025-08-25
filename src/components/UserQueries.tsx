@@ -228,9 +228,11 @@ export function UserQueries() {
       // Simulate API call
       const replyData = {
         id: selectedQuery.id,
-        reply: replyMessage
-      }
-      const response: ApiResponse = await queriesRelatedApi.sendReply(replyData);
+        reply: replyMessage,
+      };
+      const response: ApiResponse = await queriesRelatedApi.sendReply(
+        replyData
+      );
 
       if (response.success) {
         // Update query status
@@ -266,7 +268,11 @@ export function UserQueries() {
         throw new Error(response.message || "Failed to send reply");
       }
     } catch (error) {
-      toast.error(error.message || "Failed to send reply. Please try again.");
+      const errorMessage =
+        typeof error === "object" && error !== null && "message" in error
+          ? (error as { message?: string }).message
+          : undefined;
+      toast.error(errorMessage || "Failed to send reply. Please try again.");
     }
   };
 

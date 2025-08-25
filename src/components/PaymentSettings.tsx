@@ -1,13 +1,51 @@
 import { useState, useEffect } from "react";
-import { Search, Filter, MoreHorizontal, Edit, Settings, ArrowLeft, Save } from "lucide-react";
+import {
+  Search,
+  Filter,
+  MoreHorizontal,
+  Edit,
+  Settings,
+  ArrowLeft,
+  Save,
+} from "lucide-react";
 import { Button } from "./ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "./ui/card";
 import { Badge } from "./ui/badge";
 import { Input } from "./ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "./ui/dialog";
 
 interface PaymentSetting {
   id: string;
@@ -38,7 +76,7 @@ const durationUnits = [
   { value: "days", label: "Days" },
   { value: "weeks", label: "Weeks" },
   { value: "months", label: "Months" },
-  { value: "years", label: "Years" }
+  { value: "years", label: "Years" },
 ];
 
 interface PaymentEditFormProps {
@@ -48,18 +86,34 @@ interface PaymentEditFormProps {
   isSaving: boolean;
 }
 
-function PaymentEditForm({ setting, onSave, onCancel, isSaving }: PaymentEditFormProps) {
-  const [formData, setFormData] = useState({
+function PaymentEditForm({
+  setting,
+  onSave,
+  onCancel,
+  isSaving,
+}: PaymentEditFormProps) {
+  const [formData, setFormData] = useState<{
+    firstTierReferrerPercentage: number;
+    firstTierDuration: number;
+    firstTierDurationUnit: "days" | "weeks" | "months" | "years";
+    secondTierReferrerPercentage: number;
+    secondTierDuration: number;
+    secondTierDurationUnit: "days" | "weeks" | "months" | "years";
+    thirdTierReferrerPercentage: number;
+    thirdTierDuration: number;
+    thirdTierDurationUnit: "days" | "weeks" | "months" | "years";
+    applicationFeePercentage: number;
+  }>({
     firstTierReferrerPercentage: 0,
     firstTierDuration: 0,
-    firstTierDurationUnit: "months" as const,
+    firstTierDurationUnit: "months",
     secondTierReferrerPercentage: 0,
     secondTierDuration: 0,
-    secondTierDurationUnit: "months" as const,
+    secondTierDurationUnit: "months",
     thirdTierReferrerPercentage: 0,
     thirdTierDuration: 0,
-    thirdTierDurationUnit: "months" as const,
-    applicationFeePercentage: 0
+    thirdTierDurationUnit: "months",
+    applicationFeePercentage: 0,
   });
 
   useEffect(() => {
@@ -73,7 +127,7 @@ function PaymentEditForm({ setting, onSave, onCancel, isSaving }: PaymentEditFor
       thirdTierReferrerPercentage: setting.thirdTierReferrerPercentage,
       thirdTierDuration: setting.thirdTierDuration,
       thirdTierDurationUnit: setting.thirdTierDurationUnit,
-      applicationFeePercentage: setting.applicationFeePercentage
+      applicationFeePercentage: setting.applicationFeePercentage,
     });
   }, [setting]);
 
@@ -101,51 +155,63 @@ function PaymentEditForm({ setting, onSave, onCancel, isSaving }: PaymentEditFor
 
       {/* First Tier Referrer Percentage */}
       <div>
-        <label className="text-sm mb-2 block">First Tier Referrer Percentage</label>
+        <label className="text-sm mb-2 block">
+          First Tier Referrer Percentage
+        </label>
         <Input
           type="number"
           min="0"
           max="100"
           step="0.1"
           value={formData.firstTierReferrerPercentage}
-          onChange={(e) => setFormData(prev => ({ 
-            ...prev, 
-            firstTierReferrerPercentage: parseFloat(e.target.value) || 0 
-          }))}
+          onChange={(e) =>
+            setFormData((prev) => ({
+              ...prev,
+              firstTierReferrerPercentage: parseFloat(e.target.value) || 0,
+            }))
+          }
           required
         />
       </div>
 
       {/* Second Tier Referrer Percentage */}
       <div>
-        <label className="text-sm mb-2 block">Second Tier Referrer Percentage</label>
+        <label className="text-sm mb-2 block">
+          Second Tier Referrer Percentage
+        </label>
         <Input
           type="number"
           min="0"
           max="100"
           step="0.1"
           value={formData.secondTierReferrerPercentage}
-          onChange={(e) => setFormData(prev => ({ 
-            ...prev, 
-            secondTierReferrerPercentage: parseFloat(e.target.value) || 0 
-          }))}
+          onChange={(e) =>
+            setFormData((prev) => ({
+              ...prev,
+              secondTierReferrerPercentage: parseFloat(e.target.value) || 0,
+            }))
+          }
           required
         />
       </div>
 
       {/* Third Tier Referrer Percentage */}
       <div>
-        <label className="text-sm mb-2 block">Third Tier Referrer Percentage</label>
+        <label className="text-sm mb-2 block">
+          Third Tier Referrer Percentage
+        </label>
         <Input
           type="number"
           min="0"
           max="100"
           step="0.1"
           value={formData.thirdTierReferrerPercentage}
-          onChange={(e) => setFormData(prev => ({ 
-            ...prev, 
-            thirdTierReferrerPercentage: parseFloat(e.target.value) || 0 
-          }))}
+          onChange={(e) =>
+            setFormData((prev) => ({
+              ...prev,
+              thirdTierReferrerPercentage: parseFloat(e.target.value) || 0,
+            }))
+          }
         />
       </div>
 
@@ -158,10 +224,12 @@ function PaymentEditForm({ setting, onSave, onCancel, isSaving }: PaymentEditFor
           max="100"
           step="0.1"
           value={formData.applicationFeePercentage}
-          onChange={(e) => setFormData(prev => ({ 
-            ...prev, 
-            applicationFeePercentage: parseFloat(e.target.value) || 0 
-          }))}
+          onChange={(e) =>
+            setFormData((prev) => ({
+              ...prev,
+              applicationFeePercentage: parseFloat(e.target.value) || 0,
+            }))
+          }
           required
         />
       </div>
@@ -171,8 +239,8 @@ function PaymentEditForm({ setting, onSave, onCancel, isSaving }: PaymentEditFor
         <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button 
-          type="submit" 
+        <Button
+          type="submit"
           disabled={isSaving}
           className="bg-blue-500 hover:bg-blue-600 text-white min-w-[100px]"
         >
@@ -191,17 +259,28 @@ function PaymentEditForm({ setting, onSave, onCancel, isSaving }: PaymentEditFor
 }
 
 function EditDialog({ isOpen, onClose, setting, onSave }: EditDialogProps) {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    firstTierReferrerPercentage: number;
+    firstTierDuration: number;
+    firstTierDurationUnit: "days" | "weeks" | "months" | "years";
+    secondTierReferrerPercentage: number;
+    secondTierDuration: number;
+    secondTierDurationUnit: "days" | "weeks" | "months" | "years";
+    thirdTierReferrerPercentage: number;
+    thirdTierDuration: number;
+    thirdTierDurationUnit: "days" | "weeks" | "months" | "years";
+    applicationFeePercentage: number;
+  }>({
     firstTierReferrerPercentage: 0,
     firstTierDuration: 0,
-    firstTierDurationUnit: "months" as const,
+    firstTierDurationUnit: "months",
     secondTierReferrerPercentage: 0,
     secondTierDuration: 0,
-    secondTierDurationUnit: "months" as const,
+    secondTierDurationUnit: "months",
     thirdTierReferrerPercentage: 0,
     thirdTierDuration: 0,
-    thirdTierDurationUnit: "months" as const,
-    applicationFeePercentage: 0
+    thirdTierDurationUnit: "months",
+    applicationFeePercentage: 0,
   });
 
   useEffect(() => {
@@ -216,7 +295,7 @@ function EditDialog({ isOpen, onClose, setting, onSave }: EditDialogProps) {
         thirdTierReferrerPercentage: setting.thirdTierReferrerPercentage,
         thirdTierDuration: setting.thirdTierDuration,
         thirdTierDurationUnit: setting.thirdTierDurationUnit,
-        applicationFeePercentage: setting.applicationFeePercentage
+        applicationFeePercentage: setting.applicationFeePercentage,
       });
     }
   }, [setting]);
@@ -239,10 +318,11 @@ function EditDialog({ isOpen, onClose, setting, onSave }: EditDialogProps) {
             Edit Payment Settings
           </DialogTitle>
           <DialogDescription>
-            Update referral percentages and durations for {setting.userRole.replace('_', ' ').toLowerCase()}
+            Update referral percentages and durations for{" "}
+            {setting.userRole.replace("_", " ").toLowerCase()}
           </DialogDescription>
         </DialogHeader>
-        
+
         <div className="space-y-6">
           {/* User Role - Read Only */}
           <div>
@@ -271,10 +351,13 @@ function EditDialog({ isOpen, onClose, setting, onSave }: EditDialogProps) {
                   max="100"
                   step="0.1"
                   value={formData.firstTierReferrerPercentage}
-                  onChange={(e) => setFormData(prev => ({ 
-                    ...prev, 
-                    firstTierReferrerPercentage: parseFloat(e.target.value) || 0 
-                  }))}
+                  onChange={(e) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      firstTierReferrerPercentage:
+                        parseFloat(e.target.value) || 0,
+                    }))
+                  }
                 />
               </div>
               <div>
@@ -283,26 +366,30 @@ function EditDialog({ isOpen, onClose, setting, onSave }: EditDialogProps) {
                   type="number"
                   min="0"
                   value={formData.firstTierDuration}
-                  onChange={(e) => setFormData(prev => ({ 
-                    ...prev, 
-                    firstTierDuration: parseInt(e.target.value) || 0 
-                  }))}
+                  onChange={(e) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      firstTierDuration: parseInt(e.target.value) || 0,
+                    }))
+                  }
                 />
               </div>
               <div>
                 <label className="text-sm mb-2 block">Duration Unit</label>
-                <Select 
-                  value={formData.firstTierDurationUnit} 
-                  onValueChange={(value: any) => setFormData(prev => ({ 
-                    ...prev, 
-                    firstTierDurationUnit: value 
-                  }))}
+                <Select
+                  value={formData.firstTierDurationUnit}
+                  onValueChange={(value: any) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      firstTierDurationUnit: value,
+                    }))
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {durationUnits.map(unit => (
+                    {durationUnits.map((unit) => (
                       <SelectItem key={unit.value} value={unit.value}>
                         {unit.label}
                       </SelectItem>
@@ -325,10 +412,13 @@ function EditDialog({ isOpen, onClose, setting, onSave }: EditDialogProps) {
                   max="100"
                   step="0.1"
                   value={formData.secondTierReferrerPercentage}
-                  onChange={(e) => setFormData(prev => ({ 
-                    ...prev, 
-                    secondTierReferrerPercentage: parseFloat(e.target.value) || 0 
-                  }))}
+                  onChange={(e) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      secondTierReferrerPercentage:
+                        parseFloat(e.target.value) || 0,
+                    }))
+                  }
                 />
               </div>
               <div>
@@ -337,26 +427,30 @@ function EditDialog({ isOpen, onClose, setting, onSave }: EditDialogProps) {
                   type="number"
                   min="0"
                   value={formData.secondTierDuration}
-                  onChange={(e) => setFormData(prev => ({ 
-                    ...prev, 
-                    secondTierDuration: parseInt(e.target.value) || 0 
-                  }))}
+                  onChange={(e) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      secondTierDuration: parseInt(e.target.value) || 0,
+                    }))
+                  }
                 />
               </div>
               <div>
                 <label className="text-sm mb-2 block">Duration Unit</label>
-                <Select 
-                  value={formData.secondTierDurationUnit} 
-                  onValueChange={(value: any) => setFormData(prev => ({ 
-                    ...prev, 
-                    secondTierDurationUnit: value 
-                  }))}
+                <Select
+                  value={formData.secondTierDurationUnit}
+                  onValueChange={(value: any) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      secondTierDurationUnit: value,
+                    }))
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {durationUnits.map(unit => (
+                    {durationUnits.map((unit) => (
                       <SelectItem key={unit.value} value={unit.value}>
                         {unit.label}
                       </SelectItem>
@@ -379,10 +473,13 @@ function EditDialog({ isOpen, onClose, setting, onSave }: EditDialogProps) {
                   max="100"
                   step="0.1"
                   value={formData.thirdTierReferrerPercentage}
-                  onChange={(e) => setFormData(prev => ({ 
-                    ...prev, 
-                    thirdTierReferrerPercentage: parseFloat(e.target.value) || 0 
-                  }))}
+                  onChange={(e) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      thirdTierReferrerPercentage:
+                        parseFloat(e.target.value) || 0,
+                    }))
+                  }
                 />
               </div>
               <div>
@@ -391,26 +488,30 @@ function EditDialog({ isOpen, onClose, setting, onSave }: EditDialogProps) {
                   type="number"
                   min="0"
                   value={formData.thirdTierDuration}
-                  onChange={(e) => setFormData(prev => ({ 
-                    ...prev, 
-                    thirdTierDuration: parseInt(e.target.value) || 0 
-                  }))}
+                  onChange={(e) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      thirdTierDuration: parseInt(e.target.value) || 0,
+                    }))
+                  }
                 />
               </div>
               <div>
                 <label className="text-sm mb-2 block">Duration Unit</label>
-                <Select 
-                  value={formData.thirdTierDurationUnit} 
-                  onValueChange={(value: any) => setFormData(prev => ({ 
-                    ...prev, 
-                    thirdTierDurationUnit: value 
-                  }))}
+                <Select
+                  value={formData.thirdTierDurationUnit}
+                  onValueChange={(value: any) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      thirdTierDurationUnit: value,
+                    }))
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {durationUnits.map(unit => (
+                    {durationUnits.map((unit) => (
                       <SelectItem key={unit.value} value={unit.value}>
                         {unit.label}
                       </SelectItem>
@@ -423,27 +524,29 @@ function EditDialog({ isOpen, onClose, setting, onSave }: EditDialogProps) {
 
           {/* Application Fee Percentage */}
           <div>
-            <label className="text-sm mb-2 block">Application Fee Percentage</label>
+            <label className="text-sm mb-2 block">
+              Application Fee Percentage
+            </label>
             <Input
               type="number"
               min="0"
               max="100"
               step="0.1"
               value={formData.applicationFeePercentage}
-              onChange={(e) => setFormData(prev => ({ 
-                ...prev, 
-                applicationFeePercentage: parseFloat(e.target.value) || 0 
-              }))}
+              onChange={(e) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  applicationFeePercentage: parseFloat(e.target.value) || 0,
+                }))
+              }
             />
           </div>
-          
+
           <div className="flex justify-end gap-2 pt-4">
             <Button variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <Button onClick={handleSave}>
-              Save
-            </Button>
+            <Button onClick={handleSave}>Save</Button>
           </div>
         </div>
       </DialogContent>
@@ -453,17 +556,21 @@ function EditDialog({ isOpen, onClose, setting, onSave }: EditDialogProps) {
 
 export function PaymentSettings() {
   const [settings, setSettings] = useState<PaymentSetting[]>([]);
-  const [filteredSettings, setFilteredSettings] = useState<PaymentSetting[]>([]);
+  const [filteredSettings, setFilteredSettings] = useState<PaymentSetting[]>(
+    []
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [currentView, setCurrentView] = useState<"list" | "edit">("list");
-  const [selectedSetting, setSelectedSetting] = useState<PaymentSetting | null>(null);
+  const [selectedSetting, setSelectedSetting] = useState<PaymentSetting | null>(
+    null
+  );
   const [editDialog, setEditDialog] = useState<{
     isOpen: boolean;
     setting: PaymentSetting | null;
   }>({
     isOpen: false,
-    setting: null
+    setting: null,
   });
 
   // Filter states
@@ -489,7 +596,7 @@ export function PaymentSettings() {
       applicationFeePercentage: 30,
       active: true,
       createdAt: "2024-01-01T00:00:00Z",
-      updatedAt: "2024-01-01T00:00:00Z"
+      updatedAt: "2024-01-01T00:00:00Z",
     },
     {
       id: "2",
@@ -506,7 +613,7 @@ export function PaymentSettings() {
       applicationFeePercentage: 25,
       active: true,
       createdAt: "2024-01-01T00:00:00Z",
-      updatedAt: "2024-01-01T00:00:00Z"
+      updatedAt: "2024-01-01T00:00:00Z",
     },
     {
       id: "3",
@@ -523,8 +630,8 @@ export function PaymentSettings() {
       applicationFeePercentage: 20,
       active: true,
       createdAt: "2024-01-01T00:00:00Z",
-      updatedAt: "2024-01-01T00:00:00Z"
-    }
+      updatedAt: "2024-01-01T00:00:00Z",
+    },
   ];
 
   // Simulate API call to fetch payment settings
@@ -536,10 +643,10 @@ export function PaymentSettings() {
         // const response = await fetch("host/api/v1/payment-settings", {
         //   headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` }
         // });
-        
+
         // Mock data for demonstration
-        await new Promise(resolve => setTimeout(resolve, 800));
-        
+        await new Promise((resolve) => setTimeout(resolve, 800));
+
         setSettings(mockSettings);
         setFilteredSettings(mockSettings);
       } catch (error) {
@@ -558,22 +665,30 @@ export function PaymentSettings() {
 
     // User role search
     if (searchUserRole) {
-      filtered = filtered.filter(setting => 
+      filtered = filtered.filter((setting) =>
         setting.userRole.toLowerCase().includes(searchUserRole.toLowerCase())
       );
     }
 
     // User role filter
     if (selectedUserRole !== "all") {
-      filtered = filtered.filter(setting => setting.userRole === selectedUserRole);
+      filtered = filtered.filter(
+        (setting) => setting.userRole === selectedUserRole
+      );
     }
 
     // Application fee percentage filter
     if (minFirstTier) {
-      filtered = filtered.filter(setting => setting.applicationFeePercentage >= parseFloat(minFirstTier));
+      filtered = filtered.filter(
+        (setting) =>
+          setting.applicationFeePercentage >= parseFloat(minFirstTier)
+      );
     }
     if (maxFirstTier) {
-      filtered = filtered.filter(setting => setting.applicationFeePercentage <= parseFloat(maxFirstTier));
+      filtered = filtered.filter(
+        (setting) =>
+          setting.applicationFeePercentage <= parseFloat(maxFirstTier)
+      );
     }
 
     setFilteredSettings(filtered);
@@ -594,11 +709,14 @@ export function PaymentSettings() {
   const handleEditModal = (setting: PaymentSetting) => {
     setEditDialog({
       isOpen: true,
-      setting
+      setting,
     });
   };
 
-  const handleSave = async (settingId: string, data: Partial<PaymentSetting>) => {
+  const handleSave = async (
+    settingId: string,
+    data: Partial<PaymentSetting>
+  ) => {
     try {
       // Simulate API call to update setting
       // const response = await fetch(`host/api/v1/payment-settings/${settingId}`, {
@@ -613,11 +731,13 @@ export function PaymentSettings() {
       console.log("Updating payment setting:", settingId, data);
 
       // Update local state
-      setSettings(prev => prev.map(setting => 
-        setting.id === settingId 
-          ? { ...setting, ...data, updatedAt: new Date().toISOString() }
-          : setting
-      ));
+      setSettings((prev) =>
+        prev.map((setting) =>
+          setting.id === settingId
+            ? { ...setting, ...data, updatedAt: new Date().toISOString() }
+            : setting
+        )
+      );
     } catch (error) {
       console.error("Failed to update payment setting:", error);
     }
@@ -625,7 +745,7 @@ export function PaymentSettings() {
 
   const handlePageSave = async (data: Partial<PaymentSetting>) => {
     if (!selectedSetting) return;
-    
+
     setIsSaving(true);
     try {
       await handleSave(selectedSetting.id, data);
@@ -657,8 +777,8 @@ export function PaymentSettings() {
       <div className="p-6 space-y-6">
         {/* Header */}
         <div className="flex items-center gap-4">
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             size="sm"
             onClick={() => {
               setCurrentView("list");
@@ -671,7 +791,8 @@ export function PaymentSettings() {
           <div>
             <h1>Edit</h1>
             <p className="text-muted-foreground">
-              Update payment settings for {selectedSetting.userRole.replace('_', ' ').toLowerCase()}
+              Update payment settings for{" "}
+              {selectedSetting.userRole.replace("_", " ").toLowerCase()}
             </p>
           </div>
         </div>
@@ -765,7 +886,10 @@ export function PaymentSettings() {
 
             <div>
               <label className="text-sm mb-2 block">User Role</label>
-              <Select value={selectedUserRole} onValueChange={setSelectedUserRole}>
+              <Select
+                value={selectedUserRole}
+                onValueChange={setSelectedUserRole}
+              >
                 <SelectTrigger>
                   <SelectValue placeholder="All Roles" />
                 </SelectTrigger>
@@ -802,7 +926,8 @@ export function PaymentSettings() {
           {/* Results Count */}
           <div className="flex items-center justify-between mb-4">
             <p className="text-sm text-muted-foreground">
-              Showing {filteredSettings.length} of {settings.length} payment settings
+              Showing {filteredSettings.length} of {settings.length} payment
+              settings
             </p>
           </div>
 
@@ -837,39 +962,44 @@ export function PaymentSettings() {
                       </TableCell>
                       <TableCell>
                         <div className="space-y-1">
-                          <div className="font-medium">{setting.firstTierReferrerPercentage}%</div>
+                          <div className="font-medium">
+                            {setting.firstTierReferrerPercentage}%
+                          </div>
                           <div className="text-xs text-muted-foreground">
-                            {setting.firstTierDuration > 0 ? 
-                              `${setting.firstTierDuration} ${setting.firstTierDurationUnit}` : 
-                              'No duration'
-                            }
+                            {setting.firstTierDuration > 0
+                              ? `${setting.firstTierDuration} ${setting.firstTierDurationUnit}`
+                              : "No duration"}
                           </div>
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="space-y-1">
-                          <div className="font-medium">{setting.secondTierReferrerPercentage}%</div>
+                          <div className="font-medium">
+                            {setting.secondTierReferrerPercentage}%
+                          </div>
                           <div className="text-xs text-muted-foreground">
-                            {setting.secondTierDuration > 0 ? 
-                              `${setting.secondTierDuration} ${setting.secondTierDurationUnit}` : 
-                              'No duration'
-                            }
+                            {setting.secondTierDuration > 0
+                              ? `${setting.secondTierDuration} ${setting.secondTierDurationUnit}`
+                              : "No duration"}
                           </div>
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="space-y-1">
-                          <div className="font-medium">{setting.thirdTierReferrerPercentage}%</div>
+                          <div className="font-medium">
+                            {setting.thirdTierReferrerPercentage}%
+                          </div>
                           <div className="text-xs text-muted-foreground">
-                            {setting.thirdTierDuration > 0 ? 
-                              `${setting.thirdTierDuration} ${setting.thirdTierDurationUnit}` : 
-                              'No duration'
-                            }
+                            {setting.thirdTierDuration > 0
+                              ? `${setting.thirdTierDuration} ${setting.thirdTierDurationUnit}`
+                              : "No duration"}
                           </div>
                         </div>
                       </TableCell>
                       <TableCell>
-                        <div className="font-medium">{setting.applicationFeePercentage}%</div>
+                        <div className="font-medium">
+                          {setting.applicationFeePercentage}%
+                        </div>
                       </TableCell>
                       <TableCell>
                         <DropdownMenu>
@@ -879,17 +1009,19 @@ export function PaymentSettings() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => handleEdit(setting)}>
+                            <DropdownMenuItem
+                              onClick={() => handleEdit(setting)}
+                            >
                               <Edit className="h-4 w-4 mr-2" />
                               Edit Settings
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleEditModal(setting)}>
+                            <DropdownMenuItem
+                              onClick={() => handleEditModal(setting)}
+                            >
                               <Edit className="h-4 w-4 mr-2" />
                               Quick Edit
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              View History
-                            </DropdownMenuItem>
+                            <DropdownMenuItem>View History</DropdownMenuItem>
                             <DropdownMenuItem>
                               Reset to Default
                             </DropdownMenuItem>
