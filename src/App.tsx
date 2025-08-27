@@ -8,7 +8,7 @@ export default function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Check if user is already logged in on app load
+  // Check iff user is already logged in on app load
   useEffect(() => {
     const checkAuthStatus = () => {
       const authToken = localStorage.getItem("authToken");
