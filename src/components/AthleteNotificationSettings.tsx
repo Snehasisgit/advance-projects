@@ -32,9 +32,11 @@ export function AthleteNotificationSettings() {
         const response: ApiResponse = await settingsRelatedApi.getAthleteSettings();
       
         if (response.success) {
-          setSettings(response.data || []);
+          setSettings(prev => ({ ...prev, ...response.data }));
+        } else if ((response as any).isOffline) {
+          // keep defaults when offline
         } else {
-          throw new Error(response.message || 'Failed to load user stats');
+          throw new Error(response.message || 'Failed to load athlete notification settings');
         }
         
         // Settings are already set in state with default values matching the image

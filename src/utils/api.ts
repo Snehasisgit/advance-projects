@@ -258,8 +258,26 @@ export const promotionsApi = {
     api.put("/promotions/bulk/update", { promotionIds, updates }),
 };
 
+// Platform users (coaches, athletes, agents)
+export const platformUsersApi = {
+  getAll: (params?: { page?: number; limit?: number; role?: string; status?: string; search?: string }) => {
+    const q = new URLSearchParams();
+    if (params) Object.entries(params).forEach(([k, v]) => v !== undefined && q.append(k, String(v)));
+    const qs = q.toString();
+    return api.get(`/users${qs ? `?${qs}` : ""}`);
+  },
+  create: (data: { name: string; email: string; phone: string; role: string; location?: string; status?: string }) =>
+    api.post("/users", data),
+  update: (id: string, data: Record<string, unknown>) => api.put(`/users/${id}`, data),
+  delete: (id: string) => api.delete(`/users/${id}`),
+  setStatus: (id: string, status: string) => api.patch(`/users/${id}/status`, { status }),
+};
+
 // user related APIs with offline detection
-export const usersApi = {
+export const usersApi = {  // change password
+  changePassword: (phoneNumber: string, currentPassword: string, newPassword: string) =>
+    api.post("/auth/change-password", { phoneNumber, currentPassword, newPassword }),
+
   // user login api
   login: async (params?: {
     phoneNumber: number | string;

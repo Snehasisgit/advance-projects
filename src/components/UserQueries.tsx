@@ -176,12 +176,15 @@ export function UserQueries() {
           setQueries(response.data.queries || []);
           setFilteredQueries(response.data.queries || []);
         } else {
-          throw new Error(response.message || "Failed to load user queries");
+          // fall back to mock data
+          setQueries(mockQueries);
+          setFilteredQueries(mockQueries);
         }
-
-        // Queries are already set in state with default values matching the image
       } catch (error) {
         console.error("Failed to fetch Queries:", error);
+        // keep mock data on error
+        setQueries(mockQueries);
+        setFilteredQueries(mockQueries);
       } finally {
         setIsLoading(false);
       }

@@ -8,7 +8,7 @@ export default function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Check iff user is already logged in on app load
+  // ✅ Check if user is already logged in on app load
   useEffect(() => {
     const checkAuthStatus = () => {
       const authToken = localStorage.getItem("authToken");
@@ -24,6 +24,7 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    localStorage.removeItem("authToken"); // ✅ Clear token
     setIsLoggedIn(false);
   };
 
@@ -47,8 +48,6 @@ export default function App() {
     <>
       {isLoggedIn ? (
         <SidebarProvider>
-          {" "}
-          {/* ✅ provider wraps Dashboard */}
           <Dashboard onLogout={handleLogout} />
         </SidebarProvider>
       ) : (

@@ -7,9 +7,6 @@ module.exports = {
     theme: {
       extend: {
         colors: {
-          border: "hsl(var(--border))",
-          ring: "hsl(var(--ring))",
-          foreground: "var(--foreground)",
           border: "var(--border)",
           input: "var(--input)",
           ring: "var(--ring)",

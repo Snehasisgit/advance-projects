@@ -53,8 +53,8 @@ export function ChatMessages() {
         
         const response: ApiResponse = await chatRelatedApi.getAllChats();
         
-        setConversations(response.data.chats || []);
-        setFilteredConversations(response.data.chats);
+        setConversations(response.data?.chats || []);
+        setFilteredConversations(response.data?.chats || []);
       } catch (error) {
         console.error("Failed to fetch conversations:", error);
       } finally {

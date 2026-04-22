@@ -16,15 +16,10 @@ import { CountrySelector } from "./CountrySelector";
 import { toast } from "sonner";
 import { validatePassword, validatePhoneNumber } from "./ValidationUtils";
 import { usersApi, ApiError } from "../utils/api";
+import { ApiResponse } from "../types/common";
 
 interface LoginFormProps {
   onLoginSuccess: () => void;
-}
-
-interface ApiResponse {
-  success: boolean;
-  data: any;
-  message?: string;
 }
 
 export function LoginForm({ onLoginSuccess }: LoginFormProps) {
@@ -83,23 +78,9 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
         password,
       });
 
-      // // Simulate successful response
-      // const mockResponse = {
-      //   success: true,
-      //   token: "mock-jwt-token-12345",
-      //   user: {
-      //     id: "1",
-      //     name: "Admin User",
-      //     phoneNumber: fullPhoneNumber,
-      //     role: "admin",
-      //   },
-      // };
-
       if (response.success) {
-        // Store auth data
         localStorage.setItem("authToken", response.data.token);
         localStorage.setItem("userData", JSON.stringify(response.data.user));
-
         onLoginSuccess();
       } else {
         setError("Invalid credentials. Please try again.");

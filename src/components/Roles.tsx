@@ -42,6 +42,8 @@ export function Roles() {
       
       if (response.success) {
         setRoles(response.data.roles || []);
+      } else if ((response as any).isOffline) {
+        setRoles([]);
       } else {
         throw new Error(response.message || 'Failed to load user roles');
       }

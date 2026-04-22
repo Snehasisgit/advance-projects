@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "./ui/button";
 import { Card, CardContent } from "./ui/card";
 import { Checkbox } from "./ui/checkbox";
 import { Label } from "./ui/label";
 import { ApiResponse } from "../types/common";
-import { settingsRelatedApi, usersApi } from "../utils/api";
+import { settingsRelatedApi } from "../utils/api";
 
 interface CoachNotificationData {
   newMessages: boolean;
@@ -32,9 +32,11 @@ export function CoachNotificationSettings() {
         const response: ApiResponse = await settingsRelatedApi.getCoachSettings();
       
         if (response.success) {
-          setSettings(response.data || []);
+          setSettings(prev => ({ ...prev, ...response.data }));
+        } else if ((response as any).isOffline) {
+          // keep defaults when offline
         } else {
-          throw new Error(response.message || 'Failed to load user stats');
+          throw new Error(response.message || 'Failed to load coach notification settings');
         }
         
         // Settings are already set in state with default values

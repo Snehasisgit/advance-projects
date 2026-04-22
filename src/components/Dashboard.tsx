@@ -4,6 +4,7 @@ import {
   UserCheck,
   UserX,
   LogOut,
+  KeyRound,
   Filter,
   Menu,
   Home,
@@ -17,6 +18,8 @@ import {
   Bell,
   ChevronRight,
   ChevronDown,
+  Eye,
+  EyeOff,
   LucideIcon,
 } from "lucide-react";
 import { Button } from "./ui/button";
@@ -54,6 +57,8 @@ import { Roles } from "./Roles";
 import { Reports } from "./Reports";
 import { ApiResponse, PaginationInfo } from "../types/common";
 import { userPlansApi, ApiError, usersApi } from "../utils/api";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
+import { Label } from "./ui/label";
 import { ApplicationSettings } from "./ApplicationSettings";
 import { CoachNotificationSettings } from "./CoachNotificationSettings";
 import { AthleteNotificationSettings } from "./AthleteNotificationSettings";
@@ -170,6 +175,14 @@ export function Dashboard({ onLogout }: DashboardProps) {
   const [filterRole, setFilterRole] = useState("all");
   const { state } = useSidebar();
 
+  // Change password dialog
+  const [showChangePwd, setShowChangePwd] = useState(false);
+  const [pwdForm, setPwdForm] = useState({ current: "", next: "", confirm: "" });
+  const [pwdError, setPwdError] = useState("");
+  const [pwdLoading, setPwdLoading] = useState(false);
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNext, setShowNext] = useState(false);
+
   // Initial load
   useEffect(() => {
     loadStatistics()
@@ -189,7 +202,10 @@ export function Dashboard({ onLogout }: DashboardProps) {
       const response: ApiResponse = await usersApi.getUsersStatistics(params);
       
       if (response.success) {
-        setStats(response.data.stats || []);
+        setStats(response.data?.stats || []);
+      } else if ((response as any).isOffline) {
+        // Backend offline — show empty stats without error toast
+        setStats([]);
       } else {
         throw new Error(response.message || 'Failed to load user stats');
       }
@@ -217,6 +233,27 @@ export function Dashboard({ onLogout }: DashboardProps) {
     onLogout();
   };
 
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwdError("");
+    if (pwdForm.next.length < 8) { setPwdError("New password must be at least 8 characters"); return; }
+    if (pwdForm.next !== pwdForm.confirm) { setPwdError("Passwords do not match"); return; }
+    const userData = JSON.parse(localStorage.getItem("userData") || "{}");
+    const phone = userData.phoneNumber;
+    if (!phone) { setPwdError("Session expired — please log in again"); return; }
+    setPwdLoading(true);
+    try {
+      await usersApi.changePassword(phone, pwdForm.current, pwdForm.next);
+      toast.success("Password changed successfully");
+      setShowChangePwd(false);
+      setPwdForm({ current: "", next: "", confirm: "" });
+    } catch (err: any) {
+      setPwdError(err?.message || "Failed to change password");
+    } finally {
+      setPwdLoading(false);
+    }
+  };
+
   const getActiveComponent = () => {
     switch (activeTab) {
       case "overview":
@@ -227,6 +264,18 @@ export function Dashboard({ onLogout }: DashboardProps) {
       case "users":
         return (
           <UsersComponent searchTerm={searchTerm} filterRole={filterRole} />
+        );
+      case "coaches":
+        return (
+          <UsersComponent searchTerm={searchTerm} filterRole="COACH" />
+        );
+      case "athletes":
+        return (
+          <UsersComponent searchTerm={searchTerm} filterRole="ATHLETE" />
+        );
+      case "agents":
+        return (
+          <UsersComponent searchTerm={searchTerm} filterRole="AGENT" />
         );
       case "roles":
         return <Roles />;
@@ -337,12 +386,91 @@ export function Dashboard({ onLogout }: DashboardProps) {
           <Button
             variant="ghost"
             className="w-full justify-start gap-2 text-muted-foreground hover:text-foreground"
+            onClick={() => setShowChangePwd(true)}
+          >
+            <KeyRound className="h-4 w-4" />
+            Change Password
+          </Button>
+          <Button
+            variant="ghost"
+            className="w-full justify-start gap-2 text-muted-foreground hover:text-foreground"
             onClick={handleLogout}
           >
             <LogOut className="h-4 w-4" />
             Logout
           </Button>
         </SidebarFooter>
+
+        {/* Change Password Dialog */}
+        <Dialog open={showChangePwd} onOpenChange={(o) => { setShowChangePwd(o); if (!o) { setPwdForm({ current: "", next: "", confirm: "" }); setPwdError(""); } }}>
+          <DialogContent className="max-w-sm">
+            <DialogHeader>
+              <DialogTitle>Change Password</DialogTitle>
+              <DialogDescription>Enter your current password and choose a new one.</DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleChangePassword} className="space-y-4 pt-2">
+              {/* Current password */}
+              <div className="space-y-1">
+                <Label htmlFor="pwd-current">Current Password</Label>
+                <div className="relative">
+                  <Input
+                    id="pwd-current"
+                    type={showCurrent ? "text" : "password"}
+                    placeholder="Current password"
+                    value={pwdForm.current}
+                    onChange={(e) => setPwdForm((p) => ({ ...p, current: e.target.value }))}
+                    required
+                  />
+                  <Button type="button" variant="ghost" size="sm"
+                    className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                    onClick={() => setShowCurrent((v) => !v)}>
+                    {showCurrent ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </Button>
+                </div>
+              </div>
+              {/* New password */}
+              <div className="space-y-1">
+                <Label htmlFor="pwd-new">New Password</Label>
+                <div className="relative">
+                  <Input
+                    id="pwd-new"
+                    type={showNext ? "text" : "password"}
+                    placeholder="Min 8 characters"
+                    value={pwdForm.next}
+                    onChange={(e) => setPwdForm((p) => ({ ...p, next: e.target.value }))}
+                    required
+                  />
+                  <Button type="button" variant="ghost" size="sm"
+                    className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                    onClick={() => setShowNext((v) => !v)}>
+                    {showNext ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </Button>
+                </div>
+              </div>
+              {/* Confirm */}
+              <div className="space-y-1">
+                <Label htmlFor="pwd-confirm">Confirm New Password</Label>
+                <Input
+                  id="pwd-confirm"
+                  type="password"
+                  placeholder="Repeat new password"
+                  value={pwdForm.confirm}
+                  onChange={(e) => setPwdForm((p) => ({ ...p, confirm: e.target.value }))}
+                  required
+                />
+              </div>
+              {pwdError && <p className="text-sm text-destructive">{pwdError}</p>}
+              <div className="flex justify-end gap-2 pt-1">
+                <Button type="button" variant="outline" onClick={() => setShowChangePwd(false)}>Cancel</Button>
+                <Button type="submit" disabled={pwdLoading}>
+                  {pwdLoading
+                    ? <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />Saving...</>
+                    : "Update Password"}
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
       </Sidebar>
 
       <div className="flex-1 flex flex-col">
@@ -439,17 +567,21 @@ function OverviewContent({
                 {stat.description}
               </p>
               <div className="flex items-center gap-1 mt-1">
-                <Badge
-                  variant={
-                    stat.trend.startsWith("+") ? "default" : "destructive"
-                  }
-                  className="text-xs"
-                >
-                  {stat.trend}
-                </Badge>
-                <span className="text-xs text-muted-foreground">
-                  from last month
-                </span>
+                {stat.trend && (
+                  <>
+                    <Badge
+                      variant={
+                        stat.trend.startsWith("+") ? "default" : "destructive"
+                      }
+                      className="text-xs"
+                    >
+                      {stat.trend}
+                    </Badge>
+                    <span className="text-xs text-muted-foreground">
+                      from last month
+                    </span>
+                  </>
+                )}
               </div>
             </CardContent>
           </Card>
